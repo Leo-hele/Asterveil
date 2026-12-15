@@ -60,8 +60,11 @@
     .stats div:last-child{border-right:0}
     .stats b{color:var(--ink);font-weight:600;font-family:var(--mono);font-size:12px;margin-right:7px}
 
-    .preview{max-width:1080px;margin:46px auto 0;position:relative}
+    .preview{max-width:1180px;margin:46px auto 0;position:relative}
     .preview::before{content:"";position:absolute;inset:-20px -8% -30px;background:radial-gradient(ellipse at 50% 20%,rgba(56,189,248,.2),transparent 66%);filter:blur(8px);z-index:-1}
+    .shot-frame{margin:0;border-radius:20px;border:1px solid rgba(125,211,252,.25);background:linear-gradient(180deg,#0a1220,#060a13);box-shadow:0 40px 120px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden}
+    .shot-frame img{display:block;width:100%;height:auto}
+    .shot-frame figcaption{padding:11px 16px;font:500 12px var(--mono);color:var(--muted);border-top:1px solid var(--line);background:rgba(255,255,255,.02);text-align:center}
     .window{border-radius:20px;border:1px solid rgba(125,211,252,.25);background:linear-gradient(180deg,#0a1220,#060a13);box-shadow:0 40px 120px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden;text-align:left}
     .window-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02);font:500 12px var(--mono);color:var(--muted)}
     .dots{display:flex;gap:6px;flex:0 0 auto}
@@ -264,42 +267,10 @@
     </div>
 
     <div class="preview reveal">
-      <div class="window">
-        <div class="window-bar">
-          <span class="dots"><i></i><i></i><i></i></span>
-          <span class="url">https://jx.7fa4.cn:8888/problem/73558</span>
-          <span class="tagline">Asterveil 实机界面模拟</span>
-        </div>
-        <div class="browser-body">
-          <div class="pm">
-            <div class="pm-nav"><b>7FA4</b><span>首页</span><span>题库</span><span>评测</span><span>计划</span><span>聊天</span><span class="sp"></span><span>Leo_hele</span></div>
-            <div class="pm-title">E1.4.4.1 区间求和 <em>已通过</em></div>
-            <div class="pm-card">
-              <p>给定长度为 n 的数列，m 次询问区间和；下证调和级数收敛并估计误差上界。</p>
-              <div class="math">∑<sub>k=1</sub><sup>n</sup><span class="frac"><i>1</i><i>k²</i></span> = <span class="frac"><i>π²</i><i>6</i></span> − <span class="frac"><i>1</i><i>n</i></span> + O(n<sup>−2</sup>)<span class="note">KaTeX 0.18</span></div>
-            </div>
-            <div class="pm-card" style="margin-bottom:0">
-              <pre class="mini-code"><span class="kw">for</span> (<span class="ty">int</span> i = 1; i &lt;= n; ++i) pre[i] = pre[i - 1] + a[i];
-cout &lt;&lt; pre[r] - pre[l - 1] &lt;&lt; <span class="str">'\n'</span>;</pre>
-            </div>
-            <div class="pm-tags" style="margin-top:12px"><span>页面美化</span><span>七套主题</span><span>Markdown Editor</span><span>Better Names</span></div>
-          </div>
-          <aside class="ps">
-            <div class="ps-head">星芒设置 <em>● 已启用</em></div>
-            <div class="swatches" aria-hidden="true">
-              <i class="on" style="--c:#93c5fd"></i><i style="--c:#5eead4"></i><i style="--c:#c084fc"></i>
-              <i style="--c:#f9a8d4"></i><i style="--c:#fcd34d"></i><i style="--c:#94a3b8"></i><i style="--c:#f87171"></i>
-            </div>
-            <div class="ps-row"><span>页面美化</span><i class="tg on"></i></div>
-            <div class="ps-row"><span>Markdown Editor</span><i class="tg on"></i></div>
-            <div class="ps-row"><span>Better Names</span><i class="tg on"></i></div>
-            <div class="ps-row"><span>本地头像替换</span><i class="tg on"></i></div>
-            <div class="ps-row"><span>聊天器</span><i class="tg on"></i></div>
-            <div class="ps-row"><span>外站提交器</span><i class="tg"></i></div>
-            <div class="ps-names"><span><em>2194</em> → <b>何乐</b></span><br><span><em>2025005011</em> → <b>Leo</b></span></div>
-          </aside>
-        </div>
-      </div>
+      <figure class="shot-frame">
+        <img src="./shot-problem.png" alt="7FA4 题目页 · Asterveil 主题实拍" loading="lazy">
+        <figcaption>7FA4 题目页实拍 · Asterveil 主题 · 右下角星芒按钮打开设置</figcaption>
+      </figure>
     </div>
   </section>
 

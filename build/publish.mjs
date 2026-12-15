@@ -20,6 +20,9 @@ const PRODUCT_PAGES = ['asterveil', 'asterveil-pro'].map((name) =>
 const SKY_ASSETS = ['starfield.js', 'sky-motion.js'].map((name) =>
   join(ROOT, 'publish', 'products', 'sky', name),
 );
+const PRODUCT_SHOTS = ['shot-problem.png'].map((name) =>
+  join(ROOT, 'publish', 'products', 'asterveil', name),
+);
 
 export const EDITIONS = [
   { product: 'asterveil', name: 'Asterveil' },
@@ -349,6 +352,9 @@ export async function main(argv = process.argv.slice(2)) {
       for (const asset of SKY_ASSETS) {
         console.log(`  ${posix.join(dir, 'products', 'sky', basename(asset))}  星空动画`);
       }
+      for (const asset of PRODUCT_SHOTS) {
+        console.log(`  ${posix.join(dir, 'products', 'asterveil', basename(asset))}  产品实拍图`);
+      }
       for (const page of PRODUCT_PAGES) {
         console.log(`  ${posix.join(dir, page)}  产品介绍页`);
       }
@@ -416,6 +422,15 @@ export async function main(argv = process.argv.slice(2)) {
         throw new Error(`校验失败：${remote} 的远端内容与本地不一致`);
       }
       console.log(`[星空] ${client.webUrl(remote)}`);
+    }
+    for (const asset of PRODUCT_SHOTS) {
+      const remote = posix.join(dir, 'products', 'asterveil', basename(asset));
+      const bytes = readFileSync(asset);
+      await client.upload(remote, bytes);
+      if (!(await client.download(remote)).equals(bytes)) {
+        throw new Error(`校验失败：${remote} 的远端内容与本地不一致`);
+      }
+      console.log(`[实拍] ${client.webUrl(remote)}`);
     }
     const bytes = readFileSync(PRODUCT_PAGE);
     for (const page of PRODUCT_PAGES) {
