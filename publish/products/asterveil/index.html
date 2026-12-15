@@ -108,6 +108,23 @@
     .ps-names b{color:var(--ink2)}
     .ps-names em{font-style:normal;color:var(--cyan);font-family:var(--mono);font-size:10px}
 
+    .pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+    .pillar{position:relative;padding:20px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(15,24,42,.72),rgba(7,11,20,.84));overflow:hidden}
+    .pillar::before{content:"";position:absolute;inset:0;background:radial-gradient(420px 180px at 90% 0%,rgba(103,232,249,.07),transparent 70%);pointer-events:none}
+    .pillar>*{position:relative}
+    .pillar .icon{width:34px;height:34px;border-radius:10px;border:1px solid var(--line2);display:grid;place-items:center;background:rgba(103,232,249,.08)}
+    .pillar .icon svg{width:18px;height:18px;fill:none;stroke:var(--cyan);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .pillar h3{margin:12px 0 8px;font-size:16.5px;letter-spacing:-.01em}
+    .pillar p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.75}
+    .journey{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+    .jcard{position:relative;padding:20px 18px;border-radius:16px;border:1px solid var(--line);background:rgba(9,14,26,.72);overflow:hidden}
+    .jcard .no{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);background:rgba(103,232,249,.1);color:var(--cyan);font:600 13px var(--mono)}
+    .jcard h3{margin:12px 0 8px;font-size:15.5px}
+    .jcard p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+    .jcard code{font:11.5px var(--mono);color:#b7e9ff;background:rgba(103,232,249,.07);border:1px solid var(--line);padding:1px 5px;border-radius:5px}
+    .jcard .jtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+    .jcard .jtags span{font-size:10.5px;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+
     .section{position:relative;padding:86px 20px}
     .container{width:min(1160px,100%);margin:0 auto}
     .section-head{max-width:720px;margin:0 auto 42px;text-align:center}
@@ -215,7 +232,9 @@
       <span class="ver" id="nav-version">v0.2.4</span>
     </a>
     <div class="nav-links">
-      <a href="#features">核心能力</a>
+      <a href="#why">理念</a>
+      <a href="#journey">上手</a>
+      <a href="#features">模块</a>
       <a href="#editions">版本</a>
       <a href="#install">安装</a>
       <a href="#download">下载</a>
@@ -232,8 +251,8 @@
 <main id="top">
   <section class="hero">
     <span class="pill"><i class="dot"></i>Asterveil · <span id="hero-version">v0.2.4</span> · OPEN SOURCE · CHROME / EDGE / FIREFOX 79+</span>
-    <h1>把 7FA4 的每一页，改成你想要的样子。</h1>
-    <p class="lead" id="hero-desc">页面美化、主题配色、Markdown 作答、Better Names 与外站提交器。<strong>模块独立启停，本地离线可用；Chrome / Edge 与 NOI Linux 的 Firefox 79 全覆盖。</strong></p>
+    <h1 id="hero-title">美化、作答、提交——7FA4 的顺手体验，一次装齐。</h1>
+    <p class="lead" id="hero-desc">页面美化、七套主题、Markdown 与 KaTeX 作答、Better Names、本地头像、独立聊天器与外站提交器。<strong>模块独立开关，全部本地运行；Chrome / Edge 与 NOI Linux 的 Firefox 79 都有对应构建。</strong></p>
     <div class="hero-actions">
       <a class="btn primary" href="../../Asterveil-0.2.4-chrome.zip" data-download="chrome" download id="hero-download">下载普通版</a>
       <a class="btn" href="../../Asterveil-0.2.4-firefox.zip" data-download="firefox" download id="hero-download-firefox">下载 Firefox 版</a>
@@ -287,12 +306,80 @@ cout &lt;&lt; pre[r] - pre[l - 1] &lt;&lt; <span class="str">'\n'</span>;</pre>
     </div>
   </section>
 
+  <section class="section" id="why">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker">WHY ASTERVEIL</span>
+        <h2>先立住体验，再谈其他</h2>
+        <p>Asterveil 不是一堆散落脚本的拼盘，而是一层贴在 7FA4 之上的壳：模块各自开关，处理留在本地，随时完整还原。</p>
+      </div>
+      <div class="pillars reveal">
+        <article class="pillar">
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-2.9 8.3-7 10-4.1-1.7-7-5.6-7-10V6z"/></svg></div>
+          <h3>本地优先</h3>
+          <p>美化、草稿、头像和聊天缓存全部留在浏览器本地；背景图片不上传，提交时不收集 Cookie，卸载扩展即一并清除。</p>
+        </article>
+        <article class="pillar">
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 8h10 M18 8h2 M4 16h2 M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></svg></div>
+          <h3>模块独立</h3>
+          <p>十个模块各有开关、互不牵连；关掉哪个，哪个就回到原站原样，不用卸载整个扩展。</p>
+        </article>
+        <article class="pillar">
+          <div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="12" height="10" rx="1.5"/><path d="M7 19h6 M9 15v4"/><rect x="16" y="9" width="5" height="8" rx="1"/></svg></div>
+          <h3>双端构建</h3>
+          <p>Chrome / Edge 用 Manifest V3，NOI Linux 2.0 的 Firefox 79 用 Manifest V2 兼容层；机房和宿舍是同一套体验。</p>
+        </article>
+        <article class="pillar">
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3v7 M9 7l3 3 3-3"/><path d="M5 13h14v7H5z M9 20v-3h6v3"/></svg></div>
+          <h3>可校验</h3>
+          <p>安装包随版本公布 SHA-256，本地更新器再验 Ed25519 签名；更新了什么、来自哪里，每一项都对得上。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="journey">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker">WORKFLOW</span>
+        <h2>从打开题目，到交上代码</h2>
+        <p>一条线走完：看题、写题、交题、跨站搬运，每个环节背后都有对应的模块接着。</p>
+      </div>
+      <div class="journey reveal">
+        <article class="jcard">
+          <span class="no">1</span>
+          <h3>看题</h3>
+          <p>打开题目页，主题已经套好，公式用 KaTeX 渲染，长代码块不再跑版；评论区昵称由 Better Names 换成熟悉的名字。</p>
+          <div class="jtags"><span>七套主题</span><span>KaTeX</span><span>Better Names</span></div>
+        </article>
+        <article class="jcard">
+          <span class="no">2</span>
+          <h3>写题</h3>
+          <p>在 Markdown Editor 里起草思路与推导，公式即时预览；<code>Ctrl+F</code> / <code>Ctrl+H</code> 查找替换，草稿按题目 ID 自动保存。</p>
+          <div class="jtags"><span>草稿自动保存</span><span>查找替换</span><span>公式预览</span></div>
+        </article>
+        <article class="jcard">
+          <span class="no">3</span>
+          <h3>交题</h3>
+          <p>答案导出白底 PNG，Pro 另有 A4 分页 PDF；提交走原站 multipart 表单，题目参数与隐藏字段一个不少。</p>
+          <div class="jtags"><span>白底 PNG</span><span>Pro：PDF</span><span>原站表单</span></div>
+        </article>
+        <article class="jcard">
+          <span class="no">4</span>
+          <h3>搬运</h3>
+          <p>工具栏提交器解析洛谷、Codeforces、AtCoder、vjudge 的题目与代码，经 7FA4 代理发送，Cookie 不出本地。</p>
+          <div class="jtags"><span>多站点解析</span><span>代理提交</span><span>不收 Cookie</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="features">
     <div class="container">
       <div class="section-head reveal">
-        <span class="kicker">CORE CAPABILITIES</span>
-        <h2>一个扩展，覆盖整个 7FA4</h2>
-        <p>模块独立启停，关闭后恢复原站外观和交互。所有美化都在本地完成，不替换网站脚本。</p>
+        <span class="kicker">MODULES</span>
+        <h2>十个小模块，各管一摊</h2>
+        <p>上面每一步背后都是一个独立模块：按需启用，随时单独关闭，不牵连其他功能。</p>
       </div>
       <div class="cards" id="feature-grid"></div>
     </div>
@@ -540,12 +627,14 @@ cout &lt;&lt; pre[r] - pre[l - 1] &lt;&lt; <span class="str">'\n'</span>;</pre>
   const editions = {
     light: {
       key: 'asterveil', title: 'Asterveil', label: '下载普通版', firefoxLabel: '下载 Firefox 版',
-      desc: '页面美化、主题配色、Markdown 作答、Better Names、本地头像、聊天器与外站提交器。模块独立启停，本地离线可用；Chrome / Edge 与 NOI Linux 的 Firefox 79 全覆盖。',
+      h1: '美化、作答、提交——7FA4 的顺手体验，一次装齐。',
+      desc: '页面美化、七套主题、Markdown 与 KaTeX 作答、Better Names、本地头像、独立聊天器与外站提交器。模块独立开关，全部本地运行；Chrome / Edge 与 NOI Linux 的 Firefox 79 都有对应构建。',
       chrome: 'Asterveil-0.2.4-chrome.zip', firefox: 'Asterveil-0.2.4-firefox.zip',
     },
     pro: {
       key: 'asterveil-pro', title: 'Asterveil Pro', label: '下载 Pro 版', firefoxLabel: '下载 Pro 版（Firefox）',
-      desc: '包含普通版全部能力，并增加 Markdown Editor Pro 的 PDF 导出与上传提交、加密 Better Names 数据源。模块独立启停，本地离线可用；Chrome / Edge 与 NOI Linux 的 Firefox 79 全覆盖。',
+      h1: '普通版的全部能力，再加 PDF 与加密真名。',
+      desc: '在普通版全部能力之上，增加 A4 分页 PDF 导出、PDF 转图片提交与加密 Better Names 数据源；与普通版共存时自动优先运行，设置与草稿无缝沿用，同样覆盖 Firefox 79。',
       chrome: 'Asterveil-Pro-0.2.4-chrome.zip', firefox: 'Asterveil-Pro-0.2.4-firefox.zip',
     },
   };
@@ -591,6 +680,7 @@ cout &lt;&lt; pre[r] - pre[l - 1] &lt;&lt; <span class="str">'\n'</span>;</pre>
 
     document.title = (info.name || edition.title) + ' · 7FA4 浏览器扩展';
     set('brand-name', info.name || edition.title);
+    set('hero-title', edition.h1);
     set('hero-desc', edition.desc);
     set('nav-version', 'v' + version);
     set('hero-version', 'v' + version);
