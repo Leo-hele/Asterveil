@@ -16,6 +16,16 @@ const alarmName = 'asterveil:update-check';
 const retryAlarm = 'asterveil:update-apply';
 const edition = pdfEnabled ? 'full' : 'light';
 
+// runtime.getContexts is Chromium MV3 only; Firefox 79 has no popup contexts
+// to report, so treat it as "no popup open".
+async function popupContextCount(): Promise<number> {
+  const runtime = browser.runtime as typeof browser.runtime & {
+    getContexts?: (filter: { contextTypes: string[] }) => Promise<unknown[]>;
+  };
+  if (typeof runtime.getContexts !== 'function') return 0;
+  return (await runtime.getContexts({ contextTypes: ['POPUP'] })).length;
+}
+
 export function createUpdaterService(isBusy: () => boolean = () => false) {
   let state: UpdateState = { ...initialUpdateState };
   let operation: Promise<void> | undefined;
@@ -74,8 +84,7 @@ export function createUpdaterService(isBusy: () => boolean = () => false) {
   async function applyPrepared() {
     const started = generation;
     if (isBusy()) return waitForIdle();
-    const popups = await browser.runtime.getContexts({ contextTypes: ['POPUP'] });
-    if (popups.length > 0) return waitForIdle();
+    if ((await popupContextCount()) > 0) return waitForIdle();
     const tabs = await browser.tabs.query({ url: contentMatches });
     const ids = tabs.flatMap((tab) => (tab.id === undefined ? [] : [tab.id]));
     const locked: number[] = [];
@@ -99,7 +108,7 @@ export function createUpdaterService(isBusy: () => boolean = () => false) {
         return;
       }
       if (started !== generation) return;
-      if (isBusy() || (await browser.runtime.getContexts({ contextTypes: ['POPUP'] })).length) {
+      if (isBusy() || (await popupContextCount()) > 0) {
         await waitForIdle();
         return;
       }

@@ -10,8 +10,7 @@ export function enhanceChatMarkdown(scope: Scope): void {
   fonts.dataset.asterveil = 'chat-fonts';
   fonts.textContent = fontCss;
   document.head.append(fonts);
-  const sheet = new CSSStyleSheet();
-  sheet.replaceSync(`${layoutCss}\n${markdownCss}\n
+  const sheetCss = `${layoutCss}\n${markdownCss}\n
     :host { display: block; min-width: 0; white-space: normal; }
     .paper { padding: 0; min-height: 0; background: transparent; font-size: 14px; }
     .paper > :last-child { margin-bottom: 0; }
@@ -20,7 +19,13 @@ export function enhanceChatMarkdown(scope: Scope): void {
     .paper pre { white-space: pre; overflow: auto; }
     .paper table { table-layout: auto; }
     .paper ul, .paper ol { padding-left: 1.6em; }
-  `);
+  `;
+  // Firefox 79 lacks constructable stylesheets; fall back to a <style> node.
+  let sheet: CSSStyleSheet | undefined;
+  if (typeof CSSStyleSheet === 'function' && 'replaceSync' in CSSStyleSheet.prototype) {
+    sheet = new CSSStyleSheet();
+    sheet.replaceSync(sheetCss);
+  }
   const rendered = new Map<HTMLElement, { host: HTMLElement; original: DocumentFragment }>();
   const cache = new Map<string, string>();
   let frame = 0;
@@ -66,7 +71,13 @@ export function enhanceChatMarkdown(scope: Scope): void {
         if (!html) continue;
         const host = document.createElement('div');
         const shadow = host.attachShadow({ mode: 'open' });
-        shadow.adoptedStyleSheets = [sheet];
+        if (sheet && 'adoptedStyleSheets' in shadow) {
+          shadow.adoptedStyleSheets = [sheet];
+        } else {
+          const style = document.createElement('style');
+          style.textContent = sheetCss;
+          shadow.append(style);
+        }
         const paper = document.createElement('article');
         paper.className = 'paper';
         // Only sanitized output from the shared renderer enters the shadow root.

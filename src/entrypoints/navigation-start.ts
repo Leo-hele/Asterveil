@@ -1,3 +1,4 @@
+import '../platform/polyfills';
 import { defineUnlistedScript } from 'wxt/utils/define-unlisted-script';
 import { setNavigationProgress } from '../site/navigation-progress';
 import { resolveSite } from '../site/target';

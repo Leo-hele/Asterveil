@@ -46,7 +46,13 @@ export function createEditionPriority() {
       } finally {
         clearTimeout(timeout);
       }
-      await browser.management.setEnabled(browser.runtime.id, false);
+      // Firefox has no management.setEnabled; the user has to disable the light
+      // edition manually there, which is harmless (Pro still wins via checkEdition).
+      const management = browser.management as typeof browser.management & {
+        setEnabled?: (id: string, enabled: boolean) => Promise<void>;
+      };
+      if (typeof management.setEnabled === 'function')
+        await management.setEnabled(browser.runtime.id, false);
       return false;
     });
     queue = result.catch(reportError);
@@ -57,7 +63,7 @@ export function createEditionPriority() {
     if (isEnabledPro(info)) void check().catch(reportError);
   };
   // Register synchronously so MV3 can wake the worker when Pro starts later.
-  browser.management.onEnabled.addListener(onExtensionChanged);
-  browser.management.onInstalled.addListener(onExtensionChanged);
+  browser.management.onEnabled?.addListener(onExtensionChanged);
+  browser.management.onInstalled?.addListener(onExtensionChanged);
   return check;
 }

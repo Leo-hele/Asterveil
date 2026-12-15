@@ -8,7 +8,7 @@
 
 安装包下载：[GitHub Releases](https://github.com/DestinyleSnowy/Asterveil/releases/latest)。普通版与 Pro 各提供 Without updater（仅插件，`*-chrome.zip`）和 With updater（含跨平台更新器，`*-chrome-with-updater.zip`），共四个下载包。含更新器的包解压后加载其中的 `extension` 文件夹；两版差异见版本表。
 
-配置支持 `https://jx.7fa4.cn:8888/` 与 `https://in.7fa4.cn:8888/`，两个入口共用本地设置。外网入口已成功访问；内网入口当前返回 `ERR_CONNECTION_CLOSED`，实际内网运行仍待验证。浏览器以 Chrome / Edge 120+ 的 Manifest V3 为当前目标；尚未验证 Firefox。
+配置支持 `https://jx.7fa4.cn:8888/` 与 `https://in.7fa4.cn:8888/`，两个入口共用本地设置。外网入口已成功访问；内网入口当前返回 `ERR_CONNECTION_CLOSED`，实际内网运行仍待验证。浏览器以 Chrome / Edge 120+ 的 Manifest V3 为主；同时提供 Firefox 79+（NOI Linux 2.0 自带 Firefox 79）的 Manifest V2 构建，使用 `npm run zip:firefox` 产出 `*-firefox.zip`，解压后在 `about:debugging#/runtime/this-firefox` 临时载入 `manifest.json` 即可。
 
 ## 开发与加载
 
@@ -39,7 +39,7 @@ npm run zip
 
 编辑器内按 `Ctrl+F` 打开查找替换，`Ctrl+H` 聚焦替换框，支持当前匹配高亮、区分大小写、单次/全部替换和撤销；`Enter` / `Shift+Enter` 在查找框中跳转匹配，`Esc` 关闭。公式兼容 `$...$`、`$$...$$`、`\(...\)`、`\[...\]` 及双反斜杠分隔符 `\\(...\\)`、`\\[...\\]`，代码中的公式文本保持原样。
 
-`npm run build` 默认构建 full；`build:light` / `build:full` 可单独构建，`build:all` 构建两版。`npm run zip` 打包两版，也可使用 `zip:light` / `zip:full`，产物分别为 `.output/Asterveil-0.2.2-chrome.zip` 和 `.output/Asterveil-Pro-0.2.2-chrome.zip`，不会发布到商店。旧 `chrome-mv3*` 目录是历史构建，升级时请选择上述新目录。不同安装实例的本地草稿独立，切换前可保存 Markdown。
+`npm run build` 默认构建 full；`build:light` / `build:full` 可单独构建，`build:all` 构建两版。`npm run zip` 打包全部产物（Chrome/Edge 与 Firefox 各两版），也可使用 `zip:light` / `zip:full` / `zip:firefox`，产物分别为 `.output/Asterveil-0.2.3-chrome.zip`、`.output/Asterveil-Pro-0.2.3-chrome.zip`、`.output/Asterveil-0.2.3-firefox.zip` 和 `.output/Asterveil-Pro-0.2.3-firefox.zip`，不会发布到商店。旧 `chrome-mv3*` 目录是历史构建，升级时请选择上述新目录。不同安装实例的本地草稿独立，切换前可保存 Markdown。
 
 `npm run test:homework:browser` 使用 Playwright 验证查找替换、公式、草稿保存与窄屏布局。可用 `npx playwright install chromium` 安装测试浏览器，或通过环境变量 `CHROME_PATH` 指定本机 Chrome 可执行文件。
 

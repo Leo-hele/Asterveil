@@ -1,3 +1,4 @@
+import '../platform/polyfills';
 import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { ModuleRuntime } from '../core/runtime';

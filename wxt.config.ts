@@ -15,12 +15,13 @@ const icons = {
 
 export default defineConfig({
   srcDir: 'src',
-  manifestVersion: 3,
   imports: false,
-  vite: ({ mode }) => ({
+  vite: ({ mode, browser }) => ({
     define: { __ASTERVEIL_PDF__: JSON.stringify(mode !== 'light') },
     plugins: [katexAssets(), ...(mode === 'light' ? [lightEdition()] : [])],
     build: {
+      // NOI Linux 2.0 ships Firefox 79: keep syntax within that engine.
+      ...(browser === 'firefox' ? { target: 'firefox79' as const } : {}),
       rolldownOptions: {
         output: {
           // Chromium rejects literal Unicode noncharacters (KaTeX includes U+FFFF).
@@ -34,7 +35,8 @@ export default defineConfig({
     'config:resolved'(wxt) {
       const name = wxt.config.mode === 'light' ? 'Asterveil' : 'Asterveil Pro';
       const suffix = wxt.config.command === 'serve' ? '-dev' : '';
-      wxt.config.outDir = resolve(wxt.config.outBaseDir, `${name}${suffix}`);
+      const browserSuffix = wxt.config.browser === 'firefox' ? '-firefox' : '';
+      wxt.config.outDir = resolve(wxt.config.outBaseDir, `${name}${suffix}${browserSuffix}`);
       wxt.config.zip.name = name.replaceAll(' ', '-');
       wxt.config.zip.artifactTemplate = '{{name}}-{{packageVersion}}-{{browser}}.zip';
     },
@@ -89,38 +91,64 @@ export default defineConfig({
       }
     },
   },
-  manifest: ({ mode }) => ({
-    name: mode === 'light' ? 'Asterveil' : 'Asterveil Pro',
-    description: 'The next generation of Better Names.',
-    minimum_chrome_version: '120',
-    permissions: [
-      'storage',
-      'activeTab',
-      'scripting',
-      'declarativeNetRequest',
-      'alarms',
-      'nativeMessaging',
-      ...(mode === 'light' ? ['management' as const] : []),
-    ],
-    ...(mode !== 'light' && {
-      web_accessible_resources: [{ resources: ['pdfjs/*'], matches: contentMatches }],
-    }),
-    declarative_net_request: {
-      rule_resources: [{ id: 'gravatar', enabled: true, path: 'gravatar-rules.json' }],
-    },
-    optional_permissions: ['webRequest'],
-    optional_host_permissions: ['http://*/*', 'https://*/*'],
-    host_permissions: [
+  manifest: ({ mode, browser }) => {
+    const firefox = browser === 'firefox';
+    const title = mode === 'light' ? 'Asterveil' : 'Asterveil Pro';
+    const hosts = [
       '*://oj.7fa4.cn/*',
       '*://jx.7fa4.cn/*',
       '*://in.7fa4.cn/*',
       '*://10.210.57.10/*',
       '*://211.137.101.118/*',
-    ],
-    icons,
-    action: {
-      default_title: mode === 'light' ? 'Asterveil' : 'Asterveil Pro',
-      default_icon: icons,
-    },
-  }),
+    ];
+    return {
+      name: title,
+      description: 'The next generation of Better Names.',
+      // Firefox 79 (NOI Linux 2.0) only understands MV2 and does not know the
+      // MV3-only permissions scripting / declarativeNetRequest; host patterns
+      // and optional origins live in permissions / optional_permissions there.
+      ...(firefox
+        ? {
+            browser_specific_settings: {
+              gecko: {
+                id: mode === 'light' ? 'asterveil@7fa4.cn' : 'asterveil-pro@7fa4.cn',
+                strict_min_version: '79.0',
+              },
+            },
+          }
+        : { minimum_chrome_version: '120' }),
+      permissions: [
+        'storage',
+        'activeTab',
+        ...(firefox ? [] : ['scripting', 'declarativeNetRequest']),
+        'alarms',
+        'nativeMessaging',
+        ...(mode === 'light' ? ['management' as const] : []),
+        ...(firefox ? hosts : []),
+      ],
+      ...(mode !== 'light' && {
+        web_accessible_resources: firefox
+          ? ['pdfjs/*']
+          : [{ resources: ['pdfjs/*'], matches: contentMatches }],
+      }),
+      ...(!firefox && {
+        declarative_net_request: {
+          rule_resources: [{ id: 'gravatar', enabled: true, path: 'gravatar-rules.json' }],
+        },
+      }),
+      optional_permissions: firefox
+        ? ['webRequest', 'http://*/*', 'https://*/*']
+        : ['webRequest'],
+      ...(!firefox && {
+        optional_host_permissions: ['http://*/*', 'https://*/*'],
+        host_permissions: hosts,
+      }),
+      icons,
+      // WXT's popup entrypoint writes browser_action itself for MV2; setting
+      // it directly keeps the title/icon instead of losing them to the popup.
+      ...(firefox
+        ? { browser_action: { default_title: title, default_icon: icons } }
+        : { action: { default_title: title, default_icon: icons } }),
+    };
+  },
 });

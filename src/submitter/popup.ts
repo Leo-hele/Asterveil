@@ -93,16 +93,29 @@ export function mountSubmitter() {
           await refresh();
         } else {
           submissionRoute(tab.url);
-          const [capture] = await browser.scripting.executeScript({
-            target: { tabId: tab.id },
-            func: () => ({ html: document.documentElement.outerHTML, url: location.href }),
-          });
-          if (!capture?.result) throw new Error('未能读取页面，请刷新提交详情后重试。');
-          const submission = parseSubmission(
-            capture.result.html,
-            capture.result.url,
-            button.id === 'send',
-          );
+          let captured: { html: string; url: string } | undefined;
+          const scripting = browser.scripting as typeof browser.scripting | undefined;
+          if (scripting?.executeScript) {
+            const [capture] = await scripting.executeScript({
+              target: { tabId: tab.id },
+              func: () => ({ html: document.documentElement.outerHTML, url: location.href }),
+            });
+            captured = capture?.result;
+          } else {
+            const executeScript = (
+              browser.tabs as typeof browser.tabs & {
+                executeScript?: (tabId: number, details: { code: string }) => Promise<unknown[]>;
+              }
+            ).executeScript;
+            const results = executeScript
+              ? await executeScript(tab.id, {
+                  code: '({ html: document.documentElement.outerHTML, url: location.href })',
+                })
+              : undefined;
+            captured = results?.[0] as { html: string; url: string } | undefined;
+          }
+          if (!captured) throw new Error('未能读取页面，请刷新提交详情后重试。');
+          const submission = parseSubmission(captured.html, captured.url, button.id === 'send');
           result = await send({ channel: 'asterveil:submitter', type: 'submit', submission });
         }
         feedback.textContent = result.message;

@@ -370,16 +370,17 @@
       <h1 id="hero-title">Asterveil</h1>
       <p class="lead" id="hero-desc">页面美化、主题配色、Markdown 作答、Better Names 与外站提交器。两个入口共用设置，本地离线也能工作。</p>
       <div class="hero-actions">
-        <a class="btn primary" id="hero-download" href="../../Asterveil-0.2.1-chrome.zip" download>下载普通版</a>
+        <a class="btn primary" id="hero-download" href="../../Asterveil-0.2.3-chrome.zip" download>下载普通版</a>
+        <a class="btn" id="hero-download-firefox" href="../../Asterveil-0.2.3-firefox.zip" download>下载 Firefox 版</a>
         <a class="btn" id="other-edition" href="../asterveil-pro/">查看 Pro 版</a>
       </div>
     </section>
 
     <div class="stats reveal">
-      <div class="stat"><strong id="stat-version">0.2.1</strong><span>当前版本</span></div>
+      <div class="stat"><strong id="stat-version">0.2.3</strong><span>当前版本</span></div>
       <div class="stat"><strong>7</strong><span>主题配色</span></div>
       <div class="stat"><strong>2</strong><span>站点入口</span></div>
-      <div class="stat"><strong>120+</strong><span>Chrome / Edge</span></div>
+      <div class="stat"><strong>79+</strong><span>Firefox / NOI Linux</span></div>
     </div>
 
     <section id="features" class="reveal">
@@ -405,7 +406,8 @@
             <tr><td>外站提交器</td><td class="yes">支持</td><td class="yes">支持</td></tr>
             <tr><td>PDF 导出与上传提交</td><td class="no">不包含</td><td class="yes">支持</td></tr>
             <tr><td>加密 Better Names 数据源同步</td><td class="no">不包含</td><td class="yes">支持</td></tr>
-            <tr><td>本地更新器签名更新</td><td class="yes">可选安装</td><td class="yes">可选安装</td></tr>
+            <tr><td>Firefox 79（NOI Linux 2.0）</td><td class="yes">支持</td><td class="yes">支持</td></tr>
+            <tr><td>本地更新器签名更新</td><td class="yes">可选安装（Chrome / Edge）</td><td class="yes">可选安装（Chrome / Edge）</td></tr>
           </tbody>
         </table>
       </div>
@@ -421,6 +423,15 @@
         <article class="step"><h3>加载扩展</h3><p>打开 <code>chrome://extensions</code> 或 <code>edge://extensions</code>，开启开发者模式，点击“加载已解压的扩展程序”并选择解压目录。</p></article>
         <article class="step"><h3>刷新站点</h3><p>刷新 7FA4 页面后，右下角星芒按钮打开设置。两个入口共用同一份本地设置。</p></article>
       </div>
+      <div class="section-head" style="margin-top:36px">
+        <h2>Firefox（NOI Linux 2.0）</h2>
+        <p>NOI Linux 2.0 自带 Firefox 79，使用单独的 MV2 构建（Linux 可用）。</p>
+      </div>
+      <div class="steps">
+        <article class="step"><h3>下载 Firefox 版 ZIP</h3><p>普通版或 Pro 均有对应的 <code>-firefox.zip</code>，解压到一个固定目录（里面就是 <code>manifest.json</code>）。</p></article>
+        <article class="step"><h3>临时载入</h3><p>地址栏打开 <code>about:debugging#/runtime/this-firefox</code>，点“临时载入附加组件”，选择解压目录里的 <code>manifest.json</code>。</p></article>
+        <article class="step"><h3>刷新站点</h3><p>刷新 7FA4 页面即可使用。Firefox 79 未签名扩展为临时载入，重启浏览器后需重新载入一次；更新器仅支持 Chrome / Edge。</p></article>
+      </div>
     </section>
 
     <section id="detail" class="reveal">
@@ -432,7 +443,7 @@
       <details><summary>图片、PDF 与提交</summary><p>普通版可导出白底 PNG；Pro 另可按 A4 分页导出 PDF，并把上传的 PDF 在本地逐页转成图片后预览提交。图片来源支持 HTTP/HTTPS、相对链接和内嵌图片；跨域受限时可授权后由扩展后台读取，单张最大 10 MB。最终通过原站 multipart 表单提交图片，保留题目参数与隐藏字段，不会直接向服务器发送 PDF。</p></details>
       <details><summary>主题、背景与头像</summary><p>七项配色包含雾蓝、松绿、鸢紫、蔷薇、琥珀、岩灰与自定义。浅色会自动生成满足对比度的文字强调色；显示模式可选浅色、深色或跟随系统。自定义背景只作用于页面底层，导航、卡片和表格保留底色；图片仅在本地裁剪压缩，不会上传。头像替换用本地生成的 SVG 拦截 Gravatar 及镜像请求，七种样式按用户标识稳定生成。</p></details>
       <details><summary>聊天、计划与提交器</summary><p><code>/chat</code> 由独立聊天器接管，会话与消息走站点官方接口，每 5 秒刷新当前会话，支持 Markdown 公式与群管理。计划页提供可拖动、可键盘微调的日期目录。工具栏提交器整合 7FA4 Submitter 0.1.13，覆盖洛谷、UOJ、QOJ、Codeforces、AtCoder、vjudge 等站点，发送时只读取当前标签页并向选定 7FA4 入口提交字段，不收集 Cookie。</p></details>
-      <details><summary>权限与数据边界</summary><p>正式包声明 <code>storage</code>、<code>activeTab</code>、<code>scripting</code>、<code>declarativeNetRequest</code>、<code>alarms</code>、<code>nativeMessaging</code> 及提交目标的精确主机权限。没有全站内容脚本、远程代码加载或 jQuery 注入。设置与草稿保存在浏览器本地，卸载扩展会一并删除。</p></details>
+      <details><summary>权限与数据边界</summary><p>Chrome / Edge 正式包声明 <code>storage</code>、<code>activeTab</code>、<code>scripting</code>、<code>declarativeNetRequest</code>、<code>alarms</code>、<code>nativeMessaging</code> 及提交目标的精确主机权限。Firefox 79 版为 MV2 构建，不含 <code>scripting</code> / <code>declarativeNetRequest</code> 等 MV3 专有权限，改用 <code>tabs.executeScript</code>、<code>contentScripts.register</code> 与内容脚本替换等兼容实现。没有全站内容脚本、远程代码加载或 jQuery 注入。设置与草稿保存在浏览器本地，卸载扩展会一并删除。</p></details>
     </section>
 
     <section id="build" class="reveal">
@@ -445,10 +456,12 @@
             <dt>构建时间</dt><dd id="build-time">—</dd>
             <dt>大小</dt><dd id="build-size">—</dd>
             <dt>SHA-256</dt><dd id="build-sha">—</dd>
+            <dt>Firefox 版</dt><dd id="build-firefox">—</dd>
           </dl>
         </div>
         <div class="side">
-          <a class="btn primary" id="build-download" href="../../Asterveil-0.2.1-chrome.zip" download>下载普通版</a>
+          <a class="btn primary" id="build-download" href="../../Asterveil-0.2.3-chrome.zip" download>下载普通版</a>
+          <a class="btn" id="build-download-firefox" href="../../Asterveil-0.2.3-firefox.zip" download>下载 Firefox 版</a>
           <a class="btn" href="../">返回产品列表</a>
           <a class="btn" href="https://github.com/Leo-hele/Asterveil">GitHub 仓库</a>
         </div>
@@ -466,6 +479,7 @@
     (() => {
       const features = [
         ['页面美化', '首页、题目、评测、模测、计划、榜单与账户页面统一适配，保留原站节点和交互。', 'M4 4h16v16H4z M4 10h16 M10 10v10'],
+        ['Firefox 版', '适配 NOI Linux 2.0 自带的 Firefox 79：MV2 构建与旧版 API / 语法兼容层。', 'M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-1 .4-2 1-3 0 2 1 3 2 3 0-4 1-7 3-10z'],
         ['主题配色', '七种预设与自定义色，浅色自动生成可读强调色；浅色、深色、跟随系统独立保存。', 'M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 0-4h-1a2 2 0 0 1 0-4h5a3 3 0 0 0 3-3 7 7 0 0 0-9-7z'],
         ['首页布局', '板块显示、排序与左右栏移动在设置面板完成，隐藏板块不会删除原站内容。', 'M4 6h16 M4 12h16 M4 18h10'],
         ['Markdown Editor', '公式预览、查找替换、按题目保存草稿、作业折叠与白底 PNG 导出。', 'M5 4h14v16H5z M8 9h8 M8 13h8 M8 17h5'],
@@ -489,10 +503,11 @@
       }
 
       const editions = {
-        light: { key: 'asterveil', title: 'Asterveil', label: '下载普通版', desc: '页面美化、主题配色、Markdown 作答、Better Names 与外站提交器。两个入口共用设置，本地离线也能工作。' },
-        pro: { key: 'asterveil-pro', title: 'Asterveil Pro', label: '下载 Pro 版', desc: '包含普通版全部能力，并增加 Markdown Editor Pro 的 PDF 导出与上传提交、加密 Better Names 数据源。' }
+        light: { key: 'asterveil', title: 'Asterveil', label: '下载普通版', firefoxLabel: '下载 Firefox 版', desc: '页面美化、主题配色、Markdown 作答、Better Names 与外站提交器。两个入口共用设置，本地离线也能工作。' },
+        pro: { key: 'asterveil-pro', title: 'Asterveil Pro', label: '下载 Pro 版', firefoxLabel: '下载 Pro 版（Firefox）', desc: '包含普通版全部能力，并增加 Markdown Editor Pro 的 PDF 导出与上传提交、加密 Better Names 数据源。' }
       };
       const downloadButtons = [document.getElementById('hero-download'), document.getElementById('build-download')];
+      const firefoxButtons = [document.getElementById('hero-download-firefox'), document.getElementById('build-download-firefox')];
       const other = document.getElementById('other-edition');
       const current = location.pathname.includes('asterveil-pro') ? 'pro' : 'light';
       const otherEdition = current === 'pro' ? 'light' : 'pro';
@@ -511,7 +526,7 @@
         document.title = (info.name || edition.title) + ' · 7FA4 浏览器扩展';
         document.getElementById('hero-title').textContent = info.name || edition.title;
         document.getElementById('hero-desc').textContent = info.description || edition.desc;
-        document.getElementById('stat-version').textContent = info.version || '0.2.1';
+        document.getElementById('stat-version').textContent = info.version || '0.2.3';
         for (const button of downloadButtons) {
           button.textContent = edition.label;
           if (info.file) {
@@ -521,10 +536,22 @@
             button.hidden = true;
           }
         }
+        for (const button of firefoxButtons) {
+          button.textContent = edition.firefoxLabel;
+          if (info.firefox && info.firefox.file) {
+            button.href = '../../' + info.firefox.file;
+            button.hidden = false;
+          } else {
+            button.hidden = true;
+          }
+        }
         document.getElementById('build-version').textContent = info.version || '—';
         document.getElementById('build-time').textContent = info.builtAt ? new Date(info.builtAt).toLocaleString('zh-CN', { hour12: false }) : '—';
         document.getElementById('build-size').textContent = info.size ? (info.size / 1024 / 1024).toFixed(1) + ' MB' : '—';
         document.getElementById('build-sha').textContent = info.sha256 || '—';
+        document.getElementById('build-firefox').textContent = info.firefox && info.firefox.file
+          ? info.firefox.file.split('/').pop() + ' · ' + (info.firefox.size / 1024).toFixed(0) + ' KB'
+          : '—';
         document.getElementById('build-hint').textContent = info.file
           ? '文件已就绪，下载后按上方步骤加载即可。'
           : '构建信息暂不可用，请稍后重试。';

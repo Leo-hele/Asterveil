@@ -1,3 +1,4 @@
+import '../../platform/polyfills';
 import brandIcon from '../../../public/icon/asterveil.svg?raw';
 import { productName } from '../../shared/edition';
 import { mountSubmitter } from '../../submitter/popup';

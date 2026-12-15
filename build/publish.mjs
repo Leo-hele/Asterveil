@@ -27,7 +27,7 @@ export const EDITIONS = [
 ];
 
 const INSTALL =
-  '下载 ZIP 并解压，在 chrome://extensions 或 edge://extensions 开启开发者模式，加载解压目录。';
+  'Chrome / Edge：下载 chrome ZIP 并解压，在 chrome://extensions 或 edge://extensions 开启开发者模式，加载解压目录。Firefox（NOI Linux 2.0，Firefox 79）：下载 firefox ZIP 并解压，打开 about:debugging#/runtime/this-firefox 临时载入解压目录里的 manifest.json。';
 
 export const PRODUCT_INFO = {
   asterveil: {
@@ -38,6 +38,7 @@ export const PRODUCT_INFO = {
       'Markdown Editor：公式预览、按题目保存草稿、PNG 导出与答案图片提交',
       '本地头像替换、Better Names 姓名显示、可拖动计划日期条与源码复制',
       '工具栏提交器支持多站题目解析，经 7FA4 代理提交代码',
+      'Firefox 79 构建（适配 NOI Linux 2.0 自带 Firefox）：MV2 包与旧版 API 兼容层',
     ],
     install: INSTALL,
   },
@@ -271,7 +272,7 @@ function build() {
   const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
   const result = spawnSync(npm, ['run', 'zip:all'], { cwd: ROOT, stdio: 'inherit', shell: true });
   if (result.status !== 0) {
-    throw new Error('构建两版 ZIP 失败');
+    throw new Error('构建 ZIP 失败');
   }
 }
 
@@ -311,16 +312,27 @@ export async function main(argv = process.argv.slice(2)) {
   }
   const products = EDITIONS.map(({ product, name }) => {
     // wxt 的 zip.name 把产品名里的空格替换为连字符。
-    const file = join(ROOT, '.output', `${name.replaceAll(' ', '-')}-${version}-chrome.zip`);
-    if (!existsSync(file)) {
-      throw new Error(`找不到构建产物：${file}（去掉 --no-build 可重新构建）`);
-    }
-    const bytes = readFileSync(file);
+    const base = name.replaceAll(' ', '-');
+    const artifact = (browser) => {
+      const file = join(ROOT, '.output', `${base}-${version}-${browser}.zip`);
+      if (!existsSync(file)) {
+        throw new Error(`找不到构建产物：${file}（去掉 --no-build 可重新构建）`);
+      }
+      const bytes = readFileSync(file);
+      return {
+        name: basename(file),
+        bytes,
+        sha256: createHash('sha256').update(bytes).digest('hex'),
+      };
+    };
+    const chrome = artifact('chrome');
+    const firefox = artifact('firefox');
     return {
       product,
-      name: basename(file),
-      bytes,
-      sha256: createHash('sha256').update(bytes).digest('hex'),
+      name: chrome.name,
+      bytes: chrome.bytes,
+      sha256: chrome.sha256,
+      firefox: { name: firefox.name, bytes: firefox.bytes, sha256: firefox.sha256 },
     };
   });
 
@@ -328,6 +340,9 @@ export async function main(argv = process.argv.slice(2)) {
     console.log(`[dry-run] ${host}:${port}  ${dir}`);
     for (const item of products) {
       console.log(`  ${item.name}  ${item.bytes.length} B  sha256 ${item.sha256.slice(0, 16)}…`);
+      console.log(
+        `  ${item.firefox.name}  ${item.firefox.bytes.length} B  sha256 ${item.firefox.sha256.slice(0, 16)}…`,
+      );
     }
     if (existsSync(PRODUCT_PAGE)) {
       for (const asset of SKY_ASSETS) {
@@ -367,15 +382,27 @@ export async function main(argv = process.argv.slice(2)) {
       throw new Error(`校验失败：${remote} 的远端内容与本地不一致`);
     }
     console.log(`[上传] ${client.webUrl(remote)}  ${item.bytes.length} B`);
+    const firefoxRemote = posix.join(dir, item.firefox.name);
+    await client.upload(firefoxRemote, item.firefox.bytes);
+    const firefoxBack = await client.download(firefoxRemote);
+    if (createHash('sha256').update(firefoxBack).digest('hex') !== item.firefox.sha256) {
+      throw new Error(`校验失败：${firefoxRemote} 的远端内容与本地不一致`);
+    }
+    console.log(`[上传] ${client.webUrl(firefoxRemote)}  ${item.firefox.bytes.length} B`);
     if (!args.no_version) {
       registry[item.product] = {
-        ...PRODUCT_INFO[item.product],
         ...registry[item.product],
+        ...PRODUCT_INFO[item.product],
         version,
         builtAt,
         file: item.name,
         size: item.bytes.length,
         sha256: item.sha256,
+        firefox: {
+          file: item.firefox.name,
+          size: item.firefox.bytes.length,
+          sha256: item.firefox.sha256,
+        },
       };
     }
   }

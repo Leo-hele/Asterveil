@@ -1,9 +1,12 @@
 import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
+import '../platform/polyfills';
+import { isFirefox } from '../platform/browser-support';
 import { createAvatarRuleService } from '../background/avatar-rules';
 import {
   codeEditorLayoutTarget,
   refreshNativeCodeEditorLayout,
+  refreshNativeCodeEditorLayoutFirefox,
 } from '../background/code-editor-layout';
 import { createEditionPriority } from '../background/edition-priority';
 import { fetchExportImage } from '../background/export-image';
@@ -81,30 +84,53 @@ export default defineBackground(() => {
   let activeSubmissions = 0;
   const updater = createUpdaterService(() => activeSubmissions > 0);
   const popupUrl = browser.runtime.getURL('/popup.html');
+  const sessionArea = (
+    browser.storage as typeof browser.storage & {
+      session?: {
+        get(key: string): Promise<Record<string, unknown>>;
+        set(items: Record<string, unknown>): Promise<void>;
+      };
+    }
+  ).session;
+  const memorySession = new Map<string, unknown>();
+  const sessionStore =
+    sessionArea ??
+    ({
+      async get(key: string) {
+        return memorySession.has(key) ? { [key]: memorySession.get(key) } : {};
+      },
+      async set(items: Record<string, unknown>) {
+        for (const [key, value] of Object.entries(items)) memorySession.set(key, value);
+      },
+    } as const);
   const nameCache = createUserNameCache(
     {
-      read: async () => (await browser.storage.session.get(userNameCacheKey))[userNameCacheKey],
-      write: (state) => browser.storage.session.set({ [userNameCacheKey]: state }),
+      read: async () => (await sessionStore.get(userNameCacheKey))[userNameCacheKey],
+      write: (state) => sessionStore.set({ [userNameCacheKey]: state }),
     },
     `${browser.runtime.getManifest().version}:${officialUserNameDatabaseRevision}`,
     (client, notice) => {
-      void browser.tabs
-        .sendMessage(client.tabId, notice, { documentId: client.documentId })
-        .catch(() => undefined);
+      // Firefox has no documentId addressing; a plain tab message reaches the
+      // top-frame content script that registered this document.
+      const sent = isFirefox
+        ? browser.tabs.sendMessage(client.tabId, notice)
+        : browser.tabs.sendMessage(client.tabId, notice, { documentId: client.documentId });
+      void sent.catch(() => undefined);
     },
   );
 
   browser.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
     if (isUserNameCacheRequest(message)) {
-      if (
-        !isSettingsSender(sender, browser.runtime.id) ||
-        !sender.documentId ||
-        sender.tab?.id === undefined
-      )
+      const documentId =
+        sender.documentId ??
+        (isFirefox && sender.tab?.id !== undefined
+          ? `tab:${sender.tab.id}:${sender.frameId ?? 0}`
+          : undefined);
+      if (!isSettingsSender(sender, browser.runtime.id) || !documentId || sender.tab?.id === undefined)
         return false;
       void nameCache(message, {
         origin: new URL(sender.url ?? '').origin,
-        documentId: sender.documentId,
+        documentId,
         tabId: sender.tab.id,
       }).then(sendResponse, () =>
         sendResponse({ ok: false, error: '会话缓存暂不可用', clearCache: false }),
@@ -114,17 +140,40 @@ export default defineBackground(() => {
     if (isCodeEditorLayoutRequest(message)) {
       const target = codeEditorLayoutTarget(sender, browser.runtime.id);
       if (!target) return false;
-      void browser.scripting
-        .executeScript({
-          target,
-          world: 'MAIN',
-          func: refreshNativeCodeEditorLayout,
-          args: [message.fonts],
-        })
-        .then(
-          (results) => sendResponse({ ok: true, available: results[0]?.result === true }),
-          () => sendResponse({ ok: false }),
-        );
+      const scripting = browser.scripting as typeof browser.scripting | undefined;
+      if (scripting?.executeScript) {
+        void scripting
+          .executeScript({
+            target: target.documentIds
+              ? { tabId: target.tabId, documentIds: target.documentIds }
+              : { tabId: target.tabId },
+            world: 'MAIN',
+            func: refreshNativeCodeEditorLayout,
+            args: [message.fonts],
+          })
+          .then(
+            (results) => sendResponse({ ok: true, available: results[0]?.result === true }),
+            () => sendResponse({ ok: false }),
+          );
+        return true;
+      }
+      const executeScript = (
+        browser.tabs as typeof browser.tabs & {
+          executeScript?: (tabId: number, details: { code: string }) => Promise<unknown[]>;
+        }
+      ).executeScript;
+      if (!executeScript) {
+        sendResponse({ ok: false });
+        return false;
+      }
+      // Firefox 79: no scripting API / MAIN world. tabs.executeScript runs in
+      // the content-script sandbox; wrappedJSObject reaches the page's Monaco.
+      void executeScript(target.tabId, {
+        code: `(${refreshNativeCodeEditorLayoutFirefox.toString()})(${JSON.stringify(Boolean(message.fonts))})`,
+      }).then(
+        (results) => sendResponse({ ok: true, available: results?.[0] === true }),
+        () => sendResponse({ ok: false }),
+      );
       return true;
     }
     if (isExportImageAccessRequest(message)) {
