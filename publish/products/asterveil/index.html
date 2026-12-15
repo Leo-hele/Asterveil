@@ -108,6 +108,20 @@
     .ps-names b{color:var(--ink2)}
     .ps-names em{font-style:normal;color:var(--cyan);font-family:var(--mono);font-size:10px}
 
+    .showcase{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px;align-items:stretch}
+    .stage-card{position:relative;padding:20px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(15,24,42,.78),rgba(7,11,20,.85));overflow:hidden}
+    .stage-card::before{content:"";position:absolute;inset:0;background:radial-gradient(520px 220px at 85% 0%,rgba(103,232,249,.09),transparent 70%);pointer-events:none}
+    .stage-card>*{position:relative}
+    .stage-label{display:flex;align-items:center;gap:8px;font:600 10.5px var(--mono);letter-spacing:.14em;color:var(--cyan);text-transform:uppercase}
+    .stage-label i{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);display:block;flex:0 0 auto}
+    .stage-card h3{margin:12px 0 8px;font-size:17px;letter-spacing:-.01em}
+    .stage-card p{margin:0 0 14px;color:var(--muted);font-size:13.5px;line-height:1.7}
+    .stage-card code{font:12px var(--mono);color:#b7e9ff;background:rgba(103,232,249,.07);border:1px solid var(--line);padding:1px 5px;border-radius:5px}
+    .stage-card .pane-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font:600 10px var(--mono);letter-spacing:.1em;color:var(--faint);margin-bottom:8px;text-transform:uppercase}
+    .stage-card .pane-head em{font-style:normal;color:var(--green);letter-spacing:.04em;text-transform:none;white-space:nowrap}
+    .stage-card .preview-pane{margin:0;border:1px solid var(--line);border-radius:12px;background:rgba(3,6,12,.6);padding:12px 13px;font:11.5px/1.75 var(--mono);color:#cbd7ea;overflow:auto;white-space:pre}
+    .stage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:16px}
+
     .section{position:relative;padding:86px 20px}
     .container{width:min(1160px,100%);margin:0 auto}
     .section-head{max-width:720px;margin:0 auto 42px;text-align:center}
@@ -187,6 +201,7 @@
     @media (max-width:900px){
       .nav-links{display:none}
       .nav{justify-content:space-between}
+      .showcase{grid-template-columns:minmax(0,1fr)}
       .browser-body{grid-template-columns:minmax(0,1fr)}
       .ps{border-left:0;border-top:1px solid var(--line)}
       .download-layout{grid-template-columns:minmax(0,1fr)}
@@ -215,6 +230,7 @@
       <span class="ver" id="nav-version">v0.2.4</span>
     </a>
     <div class="nav-links">
+      <a href="#workflow">流程</a>
       <a href="#features">核心能力</a>
       <a href="#editions">版本</a>
       <a href="#install">安装</a>
@@ -231,9 +247,9 @@
 
 <main id="top">
   <section class="hero">
-    <span class="pill"><i class="dot"></i>Asterveil · <span id="hero-version">v0.2.4</span> · OPEN SOURCE · CHROME / EDGE / FIREFOX 79+</span>
-    <h1>把 7FA4 的每一页，改成你想要的样子。</h1>
-    <p class="lead" id="hero-desc">页面美化、主题配色、Markdown 作答、Better Names 与外站提交器。<strong>模块独立启停，本地离线可用；Chrome / Edge 与 NOI Linux 的 Firefox 79 全覆盖。</strong></p>
+    <span class="pill"><i class="dot"></i><span id="hero-brand">Asterveil</span> · <span id="hero-version">v0.2.4</span> · OPEN SOURCE · CHROME / EDGE / FIREFOX 79+</span>
+    <h1 id="hero-title">把 7FA4 的每一页，改成你想要的样子。</h1>
+    <p class="lead" id="hero-desc">页面美化、七套主题、Markdown 与 KaTeX 作答、Better Names、本地头像、自建聊天器与外站提交器。<strong>模块独立启停，本地离线可用；Chrome / Edge 与 NOI Linux 的 Firefox 79 全覆盖。</strong></p>
     <div class="hero-actions">
       <a class="btn primary" href="../../Asterveil-0.2.4-chrome.zip" data-download="chrome" download id="hero-download">下载普通版</a>
       <a class="btn" href="../../Asterveil-0.2.4-firefox.zip" data-download="firefox" download id="hero-download-firefox">下载 Firefox 版</a>
@@ -282,6 +298,66 @@ cout &lt;&lt; pre[r] - pre[l - 1] &lt;&lt; <span class="str">'\n'</span>;</pre>
             <div class="ps-row"><span>外站提交器</span><i class="tg"></i></div>
             <div class="ps-names"><span><em>2194</em> → <b>何乐</b></span><br><span><em>2025005011</em> → <b>Leo</b></span></div>
           </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="workflow">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker">WORKFLOW</span>
+        <h2>从打开题目，到交上代码</h2>
+        <p>把散落在各个标签页里的步骤收拢到同一条本地工作流：看题即美化、公式即时渲染、草稿自动保存、一键导出图片或 PDF，再沿用原站表单提交。</p>
+      </div>
+      <div class="showcase reveal">
+        <div class="stage-card">
+          <div class="stage-label"><i></i>STAGE // 01 · MARKDOWN EDITOR</div>
+          <h3>公式、代码与草稿同屏</h3>
+          <p>作答区支持标题、表格、代码块、任务列表与四种公式定界符；<code>Ctrl+F</code> 查找、<code>Ctrl+H</code> 聚焦替换，代码块里的公式保持原样。题目草稿按题目 ID 自动保存，刷新或关闭标签页都不会丢。</p>
+          <div class="pane-head"><span>E1.4.4.1 · 草稿已保存</span><em>KaTeX · 非信任模式</em></div>
+          <pre class="preview-pane">$\displaystyle \sum_{k=1}^{n}\frac{1}{k^2}=\frac{\pi^2}{6}-\frac{1}{n}+O(n^{-2})$
+
+for (int i = 1; i &lt;= n; ++i) pre[i] = pre[i - 1] + a[i];</pre>
+        </div>
+        <div class="stage-card">
+          <div class="stage-label"><i></i>STAGE // 02 · EXPORT &amp; SUBMIT</div>
+          <h3>白底 PNG，Pro 还有分页 PDF</h3>
+          <p>普通版把答案导出为白底 PNG；Pro 额外按 A4 分页导出 PDF，并把上传的 PDF 在本地逐页转成图片预览提交。最终仍走原站 multipart 表单，不会把 PDF 直接传给服务器。</p>
+          <div class="pane-head"><span>export / submit</span><em>本地处理 · 0 上传</em></div>
+          <pre class="preview-pane">[PNG] answer.png   ✓ 已生成
+[PDF] answer.pdf   ✓ A4 × 3 页 → PNG × 3
+[提交] 7FA4 /problem/73558  继续在原站页面确认</pre>
+        </div>
+      </div>
+      <div class="stage-grid reveal">
+        <div class="stage-card">
+          <div class="stage-label"><i></i>MODULE · BETTER NAMES</div>
+          <h3>真名显示，按年级着色</h3>
+          <p>按用户 ID 把昵称映射成真实姓名，来源可来自官方、好友或自定义表；Pro 额外提供加密数据源同步。</p>
+          <pre class="preview-pane">2194 → 何乐   <span style="color:#67e8f9">2027 届</span>
+2025005011 → Leo</pre>
+        </div>
+        <div class="stage-card">
+          <div class="stage-label"><i></i>MODULE · LOCAL AVATAR</div>
+          <h3>头像在本地生成</h3>
+          <p>拦截 Gravatar 与镜像请求，用七种稳定样式生成本地 SVG，同一用户标识始终得到同一张头像。</p>
+          <pre class="preview-pane">avatar(2194) → SVG · style #3
+不请求头像服务 · 零上传</pre>
+        </div>
+        <div class="stage-card">
+          <div class="stage-label"><i></i>MODULE · CHAT</div>
+          <h3>独立聊天器接管 /chat</h3>
+          <p>公式渲染、Token 用量、群管理与草稿保存；用户菜单保留原 7FA4chat，只追加一个 Asterveil Chat 入口指向 /chat/。</p>
+          <pre class="preview-pane">GET /chat/ → Asterveil Chat
+会话每 5s 自动刷新 · 草稿本地保存</pre>
+        </div>
+        <div class="stage-card">
+          <div class="stage-label"><i></i>MODULE · SUBMITTER</div>
+          <h3>多站点解析，经 7FA4 代理提交</h3>
+          <p>整合 7FA4 Submitter，解析洛谷、UOJ、QOJ、Codeforces、AtCoder、vjudge 等页面，只读当前标签页与字段，不收集 Cookie。</p>
+          <pre class="preview-pane">luogu#P5605 · UOJ · QOJ · CF · AT
+→ POST 7FA4 代理 /problem/73558</pre>
         </div>
       </div>
     </div>
@@ -540,12 +616,14 @@ cout &lt;&lt; pre[r] - pre[l - 1] &lt;&lt; <span class="str">'\n'</span>;</pre>
   const editions = {
     light: {
       key: 'asterveil', title: 'Asterveil', label: '下载普通版', firefoxLabel: '下载 Firefox 版',
-      desc: '页面美化、主题配色、Markdown 作答、Better Names、本地头像、聊天器与外站提交器。模块独立启停，本地离线可用；Chrome / Edge 与 NOI Linux 的 Firefox 79 全覆盖。',
+      h1: '把 7FA4 的每一页，改成你想要的样子。',
+      desc: '面向 7FA4 的模块化浏览器扩展：统一美化、七套主题、Markdown 与 KaTeX 作答、Better Names、本地头像、自建聊天器、外站提交器与 Firefox 79 兼容。模块独立启停，全部在本地运行，不替换原站脚本。',
       chrome: 'Asterveil-0.2.4-chrome.zip', firefox: 'Asterveil-0.2.4-firefox.zip',
     },
     pro: {
       key: 'asterveil-pro', title: 'Asterveil Pro', label: '下载 Pro 版', firefoxLabel: '下载 Pro 版（Firefox）',
-      desc: '包含普通版全部能力，并增加 Markdown Editor Pro 的 PDF 导出与上传提交、加密 Better Names 数据源。模块独立启停，本地离线可用；Chrome / Edge 与 NOI Linux 的 Firefox 79 全覆盖。',
+      h1: '在普通版之上，把 PDF 与加密真名也装进来。',
+      desc: 'Asterveil 增强版：包含普通版全部页面美化、Markdown Editor、Better Names、本地头像、聊天器与外站提交能力，并增加 A4 分页 PDF 导出、PDF 上传转图片提交与加密 Better Names 数据源。与普通版共存时自动优先运行，设置和草稿保留。',
       chrome: 'Asterveil-Pro-0.2.4-chrome.zip', firefox: 'Asterveil-Pro-0.2.4-firefox.zip',
     },
   };
@@ -591,6 +669,8 @@ cout &lt;&lt; pre[r] - pre[l - 1] &lt;&lt; <span class="str">'\n'</span>;</pre>
 
     document.title = (info.name || edition.title) + ' · 7FA4 浏览器扩展';
     set('brand-name', info.name || edition.title);
+    set('hero-brand', info.name || edition.title);
+    set('hero-title', edition.h1);
     set('hero-desc', edition.desc);
     set('nav-version', 'v' + version);
     set('hero-version', 'v' + version);
