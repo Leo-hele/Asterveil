@@ -16,21 +16,18 @@
       --sans:"Inter","Segoe UI Variable","Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
     }
     html{scroll-behavior:smooth;scroll-padding-top:104px;overflow-x:hidden}
-    body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+    body{margin:0;background:
+      radial-gradient(1100px 620px at 78% -10%,rgba(122,168,255,.16),transparent 60%),
+      radial-gradient(900px 560px at 8% 18%,rgba(185,140,255,.12),transparent 62%),
+      linear-gradient(180deg,#070b16 0%,var(--bg) 55%,#04060c 100%);
+      color:var(--ink);font:15px/1.65 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
     a{color:inherit;text-decoration:none}
     ::selection{background:rgba(103,232,249,.24)}
-    .bg{position:fixed;inset:0;z-index:-2;background:
-      radial-gradient(900px 540px at 12% -8%,rgba(56,189,248,.17),transparent 62%),
-      radial-gradient(820px 540px at 88% 2%,rgba(167,139,250,.16),transparent 60%),
-      radial-gradient(760px 520px at 50% 104%,rgba(52,211,153,.07),transparent 66%),
-      linear-gradient(180deg,#03050a 0%,#040812 48%,#03050a 100%)}
-    .bg::before{content:"";position:absolute;inset:0;background-image:
-      linear-gradient(rgba(125,180,255,.055) 1px,transparent 1px),
-      linear-gradient(90deg,rgba(125,180,255,.055) 1px,transparent 1px);
-      background-size:64px 64px;
-      -webkit-mask-image:radial-gradient(ellipse 85% 68% at 50% 22%,#000 32%,transparent 86%);
-      mask-image:radial-gradient(ellipse 85% 68% at 50% 22%,#000 32%,transparent 86%)}
-    #stars{position:fixed;inset:0;z-index:-1;width:100%;height:100%;opacity:.75;pointer-events:none}
+    #site-sky{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+    #site-sky canvas{position:absolute;inset:0;width:100%;height:100%}
+    #site-sky .starfield-backdrop{inset:-48px;width:calc(100% + 96px);height:calc(100% + 96px);animation:site-sky-drift 80s linear infinite alternate paused;will-change:transform}
+    @keyframes site-sky-drift{from{transform:translate3d(32px,-10px,0)}to{transform:translate3d(-32px,10px,0)}}
+    main,footer{position:relative;z-index:1}
 
     .header{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;justify-content:center;padding:14px 16px;pointer-events:none}
     .nav{pointer-events:auto;width:min(1180px,100%);display:flex;align-items:center;gap:16px;padding:9px 12px 9px 14px;border-radius:999px;background:rgba(5,9,17,.74);border:1px solid var(--line);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);box-shadow:0 14px 50px rgba(0,0,0,.45)}
@@ -221,8 +218,7 @@
   </style>
 </head>
 <body>
-<div class="bg" aria-hidden="true"></div>
-<canvas id="stars" aria-hidden="true"></canvas>
+<div id="site-sky" aria-hidden="true"><canvas class="starfield"></canvas></div>
 
 <header class="header">
   <nav class="nav" aria-label="页面导航">
@@ -535,44 +531,9 @@ cout &lt;&lt; pre[r] - pre[l - 1] &lt;&lt; <span class="str">'\n'</span>;</pre>
   </div>
 </footer>
 
+<script type="module" src="../sky/starfield.js"></script>
 <script>
 (() => {
-  // 星空背景
-  const canvas = document.getElementById('stars');
-  const ctx = canvas?.getContext('2d');
-  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  let stars = [];
-  function resize() {
-    if (!canvas || !ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = innerWidth * dpr;
-    canvas.height = innerHeight * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    stars = Array.from({ length: Math.min(140, Math.round(innerWidth / 11)) }, () => ({
-      x: Math.random() * innerWidth,
-      y: Math.random() * innerHeight,
-      r: Math.random() * 1.1 + 0.2,
-      a: Math.random() * 0.55 + 0.15,
-      s: Math.random() * 0.004 + 0.001,
-      p: Math.random() * Math.PI * 2,
-    }));
-  }
-  function draw(t) {
-    if (!canvas || !ctx) return;
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
-    for (const s of stars) {
-      const alpha = s.a * (0.55 + 0.45 * Math.sin(t * s.s + s.p));
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(180,225,255,' + alpha.toFixed(3) + ')';
-      ctx.fill();
-    }
-    if (!reduceMotion) requestAnimationFrame(draw);
-  }
-  resize();
-  draw(0);
-  addEventListener('resize', () => { resize(); if (reduceMotion) draw(0); });
-
   // 核心能力卡片
   const features = [
     ['页面美化', '首页、题目、评测、模测、计划、榜单与账户页面统一适配，保留原站节点和交互，关闭模块即还原。', 'M4 4h16v16H4z M4 10h16 M10 10v10', ['全站', '统一视觉'], ['可关闭', '恢复原站']],
