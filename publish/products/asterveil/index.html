@@ -108,31 +108,6 @@
     .ps-names b{color:var(--ink2)}
     .ps-names em{font-style:normal;color:var(--cyan);font-family:var(--mono);font-size:10px}
 
-    .scenes{display:grid;gap:16px}
-    .scene-card{position:relative;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:26px;align-items:center;padding:24px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(15,24,42,.78),rgba(7,11,20,.86));overflow:hidden}
-    .scene-card::before{content:"";position:absolute;inset:0;background:radial-gradient(560px 240px at 88% 0%,rgba(103,232,249,.08),transparent 70%);pointer-events:none}
-    .scene-card>*{position:relative}
-    .scene-card.flip .scene-copy{order:2}
-    .scene-card.flip .scene-demo{order:1}
-    .scene-no{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;border:1px solid var(--line2);background:rgba(103,232,249,.08);color:var(--cyan);font:600 10.5px var(--mono);letter-spacing:.08em}
-    .scene-copy h3{margin:14px 0 10px;font-size:21px;line-height:1.35;letter-spacing:-.015em}
-    .scene-copy p{margin:0;color:var(--muted);font-size:14px;line-height:1.8}
-    .scene-copy code{font:12px var(--mono);color:#b7e9ff;background:rgba(103,232,249,.07);border:1px solid var(--line);padding:1px 5px;border-radius:5px}
-    .scene-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
-    .scene-tags span{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:rgba(255,255,255,.025)}
-    .scene-demo{border:1px solid var(--line);border-radius:14px;background:rgba(3,7,14,.74);overflow:hidden;box-shadow:0 18px 46px rgba(0,0,0,.32)}
-    .demo-bar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);font:500 11px var(--mono);color:var(--faint);background:rgba(255,255,255,.02)}
-    .demo-bar b{margin-left:auto;font-weight:500;color:var(--cyan);font-size:10.5px;white-space:nowrap}
-    .demo-body{margin:0;padding:13px 14px;font:11.5px/1.8 var(--mono);color:#cbd7ea;overflow:auto;white-space:pre}
-    .demo-body .dim,.demo-row .dim{color:var(--faint)}
-    .demo-body .ok,.demo-row .ok{color:var(--green)}
-    .demo-body .cy{color:var(--cyan)}
-    .demo-body .vi{color:#c4b5fd}
-    .demo-rows{padding:10px 12px;display:grid}
-    .demo-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid rgba(148,180,230,.09);font-size:12px;color:var(--ink2)}
-    .demo-row:last-child{border-bottom:0}
-    .demo-row em{font-style:normal;font-size:10px;color:var(--faint);font-family:var(--mono);margin-left:8px}
-
     .section{position:relative;padding:86px 20px}
     .container{width:min(1160px,100%);margin:0 auto}
     .section-head{max-width:720px;margin:0 auto 42px;text-align:center}
@@ -212,8 +187,6 @@
     @media (max-width:900px){
       .nav-links{display:none}
       .nav{justify-content:space-between}
-      .scene-card,.scene-card.flip{grid-template-columns:minmax(0,1fr)}
-      .scene-card.flip .scene-copy,.scene-card.flip .scene-demo{order:0}
       .browser-body{grid-template-columns:minmax(0,1fr)}
       .ps{border-left:0;border-top:1px solid var(--line)}
       .download-layout{grid-template-columns:minmax(0,1fr)}
@@ -242,7 +215,6 @@
       <span class="ver" id="nav-version">v0.2.4</span>
     </a>
     <div class="nav-links">
-      <a href="#scenes">场景</a>
       <a href="#features">核心能力</a>
       <a href="#editions">版本</a>
       <a href="#install">安装</a>
@@ -259,9 +231,9 @@
 
 <main id="top">
   <section class="hero">
-    <span class="pill"><i class="dot"></i><span id="hero-brand">Asterveil</span> · <span id="hero-version">v0.2.4</span> · OPEN SOURCE · CHROME / EDGE / FIREFOX 79+</span>
-    <h1 id="hero-title">把 7FA4 的每一页，改成你想要的样子。</h1>
-    <p class="lead" id="hero-desc">页面美化、七套主题、Markdown 与 KaTeX 作答、Better Names、本地头像、自建聊天器与外站提交器。<strong>模块独立启停，本地离线可用；Chrome / Edge 与 NOI Linux 的 Firefox 79 全覆盖。</strong></p>
+    <span class="pill"><i class="dot"></i>Asterveil · <span id="hero-version">v0.2.4</span> · OPEN SOURCE · CHROME / EDGE / FIREFOX 79+</span>
+    <h1>把 7FA4 的每一页，改成你想要的样子。</h1>
+    <p class="lead" id="hero-desc">页面美化、主题配色、Markdown 作答、Better Names 与外站提交器。<strong>模块独立启停，本地离线可用；Chrome / Edge 与 NOI Linux 的 Firefox 79 全覆盖。</strong></p>
     <div class="hero-actions">
       <a class="btn primary" href="../../Asterveil-0.2.4-chrome.zip" data-download="chrome" download id="hero-download">下载普通版</a>
       <a class="btn" href="../../Asterveil-0.2.4-firefox.zip" data-download="firefox" download id="hero-download-firefox">下载 Firefox 版</a>
@@ -311,76 +283,6 @@ cout &lt;&lt; pre[r] - pre[l - 1] &lt;&lt; <span class="str">'\n'</span>;</pre>
             <div class="ps-names"><span><em>2194</em> → <b>何乐</b></span><br><span><em>2025005011</em> → <b>Leo</b></span></div>
           </aside>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="scenes">
-    <div class="container">
-      <div class="section-head reveal">
-        <span class="kicker">IN PRACTICE</span>
-        <h2>日常用起来，具体是什么感觉</h2>
-        <p>不是简单换一套皮肤：从看题、作答到提交，每一步都补上了原本缺少的细节，同时不动站点原有的数据与交互。</p>
-      </div>
-      <div class="scenes">
-        <article class="scene-card reveal">
-          <div class="scene-copy">
-            <span class="scene-no">01 · 看题</span>
-            <h3>打开题目，主题和排版已经替你调好</h3>
-            <p>首页、题目、评测、模测、计划、榜单和账户页共用一套美化规则，保留原站节点，关闭模块就还原。浅色、深色、跟随系统与七套预设配色分别保存；题目描述里的公式先经 DOMPurify 清理，再用非信任模式 KaTeX 渲染，代码块里的公式文本保持原样。</p>
-            <div class="scene-tags"><span>7 套主题 + 自定义色</span><span>深浅色独立保存</span><span>KaTeX 非信任模式</span><span>不替换原站脚本</span></div>
-          </div>
-          <div class="scene-demo">
-            <div class="demo-bar"><span>jx.7fa4.cn:8888/problem/73558</span><b>雾蓝 · 深色</b></div>
-            <pre class="demo-body">E1.4.4.1 区间求和                  <span class="ok">已通过</span>
-
-给定长度为 n 的数列，m 次询问区间和。
-
-<span class="cy">$$ \sum_{i=1}^{n} a_i = pre[n] $$</span>
-
-<span class="dim"># 代码块里的 $ 不会被当成公式</span>
-for (int i = 1; i &lt;= n; ++i) pre[i] = pre[i - 1] + a[i];</pre>
-          </div>
-        </article>
-        <article class="scene-card flip reveal">
-          <div class="scene-copy">
-            <span class="scene-no">02 · 作答与导出</span>
-            <h3>草稿按题保存，导出从 PNG 到 A4 PDF</h3>
-            <p>编辑器支持标题、表格、代码、任务列表以及 <code>$…$</code>、<code>$$…$$</code>、<code>\(…\)</code>、<code>\[…\]</code> 四种公式定界符，<code>Ctrl+F</code> 查找、<code>Ctrl+H</code> 聚焦替换。草稿按题目 ID 存在浏览器本地，刷新或关掉标签页都不会丢。普通版导出白底 PNG；Pro 可按 A4 分页导出 PDF，并把上传的 PDF 在本地逐页转成图片预览提交，最终仍通过原站 multipart 表单发送。</p>
-            <div class="scene-tags"><span>自动保存草稿</span><span>Ctrl+F / Ctrl+H</span><span>白底 PNG</span><span>Pro：A4 分页 PDF</span><span>单张图片 ≤ 10 MB</span></div>
-          </div>
-          <div class="scene-demo">
-            <div class="demo-bar"><span>Markdown Editor · E1.4.4.1</span><b>草稿已保存</b></div>
-            <pre class="demo-body"><span class="dim">## 思路</span>
-设 <span class="cy">pre[i] = pre[i-1] + a[i]</span>，询问即
-<span class="cy">pre[r] - pre[l-1]</span>，预处理 O(n)，单次 O(1)。
-
-<span class="dim">## 代码</span>
-<span class="vi">for</span> (<span class="vi">int</span> i = 1; i &lt;= n; ++i) pre[i] = pre[i - 1] + a[i];
-
-<span class="dim">[导出]</span> answer.png  <span class="ok">✓ 白底 PNG 已生成</span>
-<span class="dim">[Pro ]</span> answer.pdf  <span class="ok">✓ A4 × 3 页 → PNG × 3</span></pre>
-          </div>
-        </article>
-        <article class="scene-card reveal">
-          <div class="scene-copy">
-            <span class="scene-no">03 · 模块开关</span>
-            <h3>每个功能都能单独关掉，改动只停在页面层</h3>
-            <p>页面美化、主题、Markdown Editor、Better Names、本地头像替换、聊天器、外站提交器、计划日期条各自独立启停；不申请全站脚本权限，不注入 jQuery，不加载远程代码。外站提交器只解析当前标签页的题目与代码，经 7FA4 代理发送，不收集 Cookie。头像在本地生成 SVG 替换 Gravatar，七种样式按用户标识稳定生成。</p>
-            <div class="scene-tags"><span>模块独立启停</span><span>无全站内容脚本</span><span>头像零上传</span><span>不收集 Cookie</span></div>
-          </div>
-          <div class="scene-demo">
-            <div class="demo-bar"><span>星芒设置</span><b>本地存储</b></div>
-            <div class="demo-rows">
-              <div class="demo-row"><span>页面美化</span><span class="ok">已启用</span></div>
-              <div class="demo-row"><span>Markdown Editor</span><span class="ok">已启用</span></div>
-              <div class="demo-row"><span>Better Names</span><span class="ok">已启用</span></div>
-              <div class="demo-row"><span>本地头像替换</span><span class="ok">已启用</span></div>
-              <div class="demo-row"><span>聊天器</span><span class="ok">已启用</span></div>
-              <div class="demo-row"><span>外站提交器<em>洛谷 / CF / AT / vjudge</em></span><span class="dim">已关闭</span></div>
-            </div>
-          </div>
-        </article>
       </div>
     </div>
   </section>
@@ -638,14 +540,12 @@ for (int i = 1; i &lt;= n; ++i) pre[i] = pre[i - 1] + a[i];</pre>
   const editions = {
     light: {
       key: 'asterveil', title: 'Asterveil', label: '下载普通版', firefoxLabel: '下载 Firefox 版',
-      h1: '把 7FA4 的每一页，改成你想要的样子。',
-      desc: '面向 7FA4 的模块化浏览器扩展：统一美化、七套主题、Markdown 与 KaTeX 作答、Better Names、本地头像、自建聊天器、外站提交器与 Firefox 79 兼容。模块独立启停，全部在本地运行，不替换原站脚本。',
+      desc: '页面美化、主题配色、Markdown 作答、Better Names、本地头像、聊天器与外站提交器。模块独立启停，本地离线可用；Chrome / Edge 与 NOI Linux 的 Firefox 79 全覆盖。',
       chrome: 'Asterveil-0.2.4-chrome.zip', firefox: 'Asterveil-0.2.4-firefox.zip',
     },
     pro: {
       key: 'asterveil-pro', title: 'Asterveil Pro', label: '下载 Pro 版', firefoxLabel: '下载 Pro 版（Firefox）',
-      h1: '在普通版之上，把 PDF 与加密真名也装进来。',
-      desc: 'Asterveil 增强版：包含普通版全部页面美化、Markdown Editor、Better Names、本地头像、聊天器与外站提交能力，并增加 A4 分页 PDF 导出、PDF 上传转图片提交与加密 Better Names 数据源。与普通版共存时自动优先运行，设置和草稿保留。',
+      desc: '包含普通版全部能力，并增加 Markdown Editor Pro 的 PDF 导出与上传提交、加密 Better Names 数据源。模块独立启停，本地离线可用；Chrome / Edge 与 NOI Linux 的 Firefox 79 全覆盖。',
       chrome: 'Asterveil-Pro-0.2.4-chrome.zip', firefox: 'Asterveil-Pro-0.2.4-firefox.zip',
     },
   };
@@ -691,8 +591,6 @@ for (int i = 1; i &lt;= n; ++i) pre[i] = pre[i - 1] + a[i];</pre>
 
     document.title = (info.name || edition.title) + ' · 7FA4 浏览器扩展';
     set('brand-name', info.name || edition.title);
-    set('hero-brand', info.name || edition.title);
-    set('hero-title', edition.h1);
     set('hero-desc', edition.desc);
     set('nav-version', 'v' + version);
     set('hero-version', 'v' + version);
