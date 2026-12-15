@@ -19,7 +19,7 @@ export const moduleCatalog = [
   {
     id: 'ui-polish',
     title: '界面微调',
-    description: '调整导航、面板和表格的配色与间距。',
+    description: '调整导航、面板和表格的配色与间距；外站题提供 Vjudge 跳转按钮。',
     defaultEnabled: true,
   },
   {

@@ -11,6 +11,7 @@ import { enhanceProblemTitle } from '../../site/problem-title';
 import { enhanceRankingFilters } from '../../site/ranking-filters';
 import { enhanceSubmissionCode } from '../../site/submission-code';
 import { enhanceVjudgeAccounts } from '../../site/vjudge-accounts';
+import { enhanceVjudgeLink } from '../../site/vjudge-link';
 
 export default {
   mount({ scope, url, settings }) {
@@ -29,6 +30,7 @@ export default {
     if (page === 'problem') {
       enhanceProblemActionTooltips(scope);
       enhanceProblemTitle(scope);
+      enhanceVjudgeLink(scope);
     }
     if (page === 'plans') enhancePlans(scope);
     if (page === 'account-rankings' && settings.rankingFilterMode === 'classic')
