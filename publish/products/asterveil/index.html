@@ -19,17 +19,25 @@
     body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
     a{color:inherit;text-decoration:none}
     ::selection{background:rgba(103,232,249,.24)}
-    .bg{position:fixed;inset:0;z-index:-2;background:
-      radial-gradient(900px 540px at 12% -8%,rgba(56,189,248,.17),transparent 62%),
-      radial-gradient(820px 540px at 88% 2%,rgba(167,139,250,.16),transparent 60%),
-      radial-gradient(760px 520px at 50% 104%,rgba(52,211,153,.07),transparent 66%),
-      linear-gradient(180deg,#03050a 0%,#040812 48%,#03050a 100%)}
-    .bg::before{content:"";position:absolute;inset:0;background-image:
-      linear-gradient(rgba(125,180,255,.055) 1px,transparent 1px),
-      linear-gradient(90deg,rgba(125,180,255,.055) 1px,transparent 1px);
-      background-size:64px 64px;
-      -webkit-mask-image:radial-gradient(ellipse 85% 68% at 50% 22%,#000 32%,transparent 86%);
-      mask-image:radial-gradient(ellipse 85% 68% at 50% 22%,#000 32%,transparent 86%)}
+    .bg{position:fixed;inset:0;z-index:-2;background:#030407;overflow:hidden}
+    .bg-beam{position:absolute;top:-14vh;left:-12vw;right:-12vw;height:115vh;
+      background:
+        radial-gradient(ellipse 72% 58% at 72% 4%,rgba(92,134,255,.32),transparent 66%),
+        radial-gradient(ellipse 58% 50% at 20% 16%,rgba(34,211,238,.26),transparent 64%),
+        linear-gradient(128deg,rgba(142,166,255,.14) 0%,rgba(28,66,136,.22) 38%,transparent 74%);
+      -webkit-mask-image:linear-gradient(#000 0 65%,transparent 100%);
+      mask-image:linear-gradient(#000 0 65%,transparent 100%)}
+    .bg-orb{position:absolute;border-radius:999px;filter:blur(64px);pointer-events:none}
+    .bg-orb.o1{top:22vh;left:-12vw;width:54vw;height:54vw;max-width:780px;max-height:780px;background:radial-gradient(circle,rgba(99,102,241,.2),transparent 66%)}
+    .bg-orb.o2{top:48vh;right:-10vw;width:50vw;height:50vw;max-width:720px;max-height:720px;background:radial-gradient(circle,rgba(6,182,212,.16),transparent 66%)}
+    .bg-orb.o3{bottom:-16vh;left:50%;transform:translateX(-50%);width:82vw;height:50vh;background:radial-gradient(rgba(79,70,229,.2),rgba(34,211,238,.06) 48%,transparent 72%)}
+    .bg-grid{position:absolute;inset:0;background-image:
+      linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px),
+      linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
+      radial-gradient(circle at 1px 1px,rgba(125,165,255,.22) 1.2px,transparent 0);
+      background-size:64px 64px,64px 64px,192px 192px;
+      -webkit-mask-image:radial-gradient(92% 85% at 50% 40%,#000 0%,rgba(0,0,0,.55) 70%,transparent 100%);
+      mask-image:radial-gradient(92% 85% at 50% 40%,#000 0%,rgba(0,0,0,.55) 70%,transparent 100%)}
     #stars{position:fixed;inset:0;z-index:-1;width:100%;height:100%;opacity:.75;pointer-events:none}
 
     .header{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;justify-content:center;padding:14px 16px;pointer-events:none}
@@ -109,6 +117,7 @@
     .ps-names em{font-style:normal;color:var(--cyan);font-family:var(--mono);font-size:10px}
 
     .section{position:relative;padding:86px 20px}
+    .section:nth-of-type(even){background:linear-gradient(180deg,transparent,rgba(255,255,255,.018) 50%,transparent)}
     .container{width:min(1160px,100%);margin:0 auto}
     .section-head{max-width:720px;margin:0 auto 42px;text-align:center}
     .kicker{display:inline-flex;align-items:center;gap:10px;font:600 11.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--cyan)}
@@ -204,7 +213,13 @@
   </style>
 </head>
 <body>
-<div class="bg" aria-hidden="true"></div>
+<div class="bg" aria-hidden="true">
+  <div class="bg-beam"></div>
+  <div class="bg-orb o1"></div>
+  <div class="bg-orb o2"></div>
+  <div class="bg-orb o3"></div>
+  <div class="bg-grid"></div>
+</div>
 <canvas id="stars" aria-hidden="true"></canvas>
 
 <header class="header">
@@ -454,6 +469,7 @@ cout &lt;&lt; pre[r] - pre[l - 1] &lt;&lt; <span class="str">'\n'</span>;</pre>
   const ctx = canvas?.getContext('2d');
   const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   let stars = [];
+  let links = [];
   function resize() {
     if (!canvas || !ctx) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -468,15 +484,38 @@ cout &lt;&lt; pre[r] - pre[l - 1] &lt;&lt; <span class="str">'\n'</span>;</pre>
       s: Math.random() * 0.004 + 0.001,
       p: Math.random() * Math.PI * 2,
     }));
+    links = [];
+    for (let i = 0; i < stars.length; i++) {
+      for (let j = i + 1; j < stars.length; j++) {
+        const dx = stars[i].x - stars[j].x;
+        const dy = stars[i].y - stars[j].y;
+        if (dx * dx + dy * dy < 135 * 135) links.push([i, j]);
+      }
+    }
   }
   function draw(t) {
     if (!canvas || !ctx) return;
     ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.lineWidth = 1;
+    for (const [i, j] of links) {
+      const a = stars[i], b = stars[j];
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.strokeStyle = 'rgba(125,165,255,0.055)';
+      ctx.stroke();
+    }
     for (const s of stars) {
       const alpha = s.a * (0.55 + 0.45 * Math.sin(t * s.s + s.p));
+      if (s.r > 0.85) {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r * 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(125,200,255,' + (alpha * 0.12).toFixed(3) + ')';
+        ctx.fill();
+      }
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(180,225,255,' + alpha.toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(190,230,255,' + Math.min(1, alpha * 1.25).toFixed(3) + ')';
       ctx.fill();
     }
     if (!reduceMotion) requestAnimationFrame(draw);
