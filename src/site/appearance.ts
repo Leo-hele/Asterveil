@@ -9,7 +9,7 @@ const pages = {
   statistics:
     /^\/problem\/\d+\/statistics(?:\/(?:shortest|fastest|slowest|longest|earliest|min|max))?$/,
   contests: /^\/contests$/,
-  chat: /^\/(?:chat|7fa4-chat(?:\/web)?)$/,
+  chat: /^\/chat$/,
   contest: /^\/contest\/\d+$/,
   submissions: /^\/submissions$/,
   submission: /^\/submission\/\d+$/,

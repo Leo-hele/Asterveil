@@ -55,7 +55,7 @@ export const moduleCatalog = [
   {
     id: 'chat',
     title: '聊天器',
-    description: '在 7FA4 Chat（/7fa4-chat 及 /7fa4-chat/web，兼容旧 /chat）页面用自建聊天器替换原聊天界面。',
+    description: '在 /chat 页面用自建聊天器替换原聊天界面，并在用户菜单加入入口。',
     defaultEnabled: true,
   },
 ] as const;

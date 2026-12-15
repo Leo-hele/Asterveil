@@ -1,6 +1,7 @@
 import type { FeatureModule } from '../../core/module';
 import { enhanceAccountTables } from '../../site/account-tables';
 import { appearancePage } from '../../site/appearance';
+import { enhanceUserMenuWithChatLink } from '../../site/chat-link';
 import { enhanceContestReview } from '../../site/contest-review';
 import { enhanceLeaveSeat } from '../../site/leave-seat';
 import { enhanceLogin } from '../../site/login';
@@ -13,6 +14,7 @@ import { enhanceVjudgeAccounts } from '../../site/vjudge-accounts';
 
 export default {
   mount({ scope, url, settings }) {
+    if (settings.enabled && settings.modules.chat) enhanceUserMenuWithChatLink(scope);
     const page = appearancePage(url);
     if (page === 'leave-seat') return enhanceLeaveSeat(scope);
     if (page === 'login') return enhanceLogin(scope);

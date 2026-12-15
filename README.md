@@ -39,7 +39,7 @@ npm run zip
 
 编辑器内按 `Ctrl+F` 打开查找替换，`Ctrl+H` 聚焦替换框，支持当前匹配高亮、区分大小写、单次/全部替换和撤销；`Enter` / `Shift+Enter` 在查找框中跳转匹配，`Esc` 关闭。公式兼容 `$...$`、`$$...$$`、`\(...\)`、`\[...\]` 及双反斜杠分隔符 `\\(...\\)`、`\\[...\\]`，代码中的公式文本保持原样。
 
-`npm run build` 默认构建 full；`build:light` / `build:full` 可单独构建，`build:all` 构建两版。`npm run zip` 打包全部产物（Chrome/Edge 与 Firefox 各两版），也可使用 `zip:light` / `zip:full` / `zip:firefox`，产物分别为 `.output/Asterveil-0.2.3-chrome.zip`、`.output/Asterveil-Pro-0.2.3-chrome.zip`、`.output/Asterveil-0.2.3-firefox.zip` 和 `.output/Asterveil-Pro-0.2.3-firefox.zip`，不会发布到商店。旧 `chrome-mv3*` 目录是历史构建，升级时请选择上述新目录。不同安装实例的本地草稿独立，切换前可保存 Markdown。
+`npm run build` 默认构建 full；`build:light` / `build:full` 可单独构建，`build:all` 构建两版。`npm run zip` 打包全部产物（Chrome/Edge 与 Firefox 各两版），也可使用 `zip:light` / `zip:full` / `zip:firefox`，产物分别为 `.output/Asterveil-0.2.4-chrome.zip`、`.output/Asterveil-Pro-0.2.4-chrome.zip`、`.output/Asterveil-0.2.4-firefox.zip` 和 `.output/Asterveil-Pro-0.2.4-firefox.zip`，不会发布到商店。旧 `chrome-mv3*` 目录是历史构建，升级时请选择上述新目录。不同安装实例的本地草稿独立，切换前可保存 Markdown。
 
 `npm run test:homework:browser` 使用 Playwright 验证查找替换、公式、草稿保存与窄屏布局。可用 `npx playwright install chromium` 安装测试浏览器，或通过环境变量 `CHROME_PATH` 指定本机 Chrome 可执行文件。
 

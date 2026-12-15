@@ -39,6 +39,7 @@ export const PRODUCT_INFO = {
       '本地头像替换、Better Names 姓名显示、可拖动计划日期条与源码复制',
       '工具栏提交器支持多站题目解析，经 7FA4 代理提交代码',
       'Firefox 79 构建（适配 NOI Linux 2.0 自带 Firefox）：MV2 包与旧版 API 兼容层',
+      '用户菜单 7FA4chat 后追加 Asterveil Chat 入口，点击回到 /chat/ 使用自建聊天器（不改动原 7FA4chat）',
     ],
     install: INSTALL,
   },

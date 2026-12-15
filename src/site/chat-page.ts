@@ -86,19 +86,12 @@ function nearBottom(container: HTMLElement): boolean {
 }
 
 export function mountChatPage(scope: Scope): void {
-  const original = [
-    '#chat-app',
-    '.chat-app',
-    '[data-chat-app]',
-    'chat-app',
-    // 新版 7FA4 Chat 网页版（/7fa4-chat/web/）是挂在 #app 上的独立前端
-    '#app',
-  ]
+  const original = ['#chat-app', '.chat-app', '[data-chat-app]', 'chat-app']
     .map((selector) => document.querySelector<HTMLElement>(selector))
     .find((element): element is HTMLElement => element !== null);
   if (scope.signal.aborted) return;
   if (!original) {
-    console.warn('Asterveil: 未找到聊天器挂载点，/chat 或 /7fa4-chat 页面结构可能已更改。');
+    console.warn('Asterveil: 未找到聊天器挂载点，/chat 页面结构可能已更改。');
     return;
   }
 

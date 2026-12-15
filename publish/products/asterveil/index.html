@@ -4,581 +4,639 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Asterveil · 7FA4 浏览器扩展</title>
-  <meta name="description" content="Asterveil 是面向 7FA4 的模块化浏览器扩展，提供页面美化、主题配色、Markdown 作答、Better Names、本地头像与外站提交器。">
-  <link rel="icon" href="../../icon.png">
+  <meta name="description" content="Asterveil：面向 7FA4 的模块化浏览器扩展，页面美化、主题配色、Markdown 作答、Better Names、本地头像、聊天器与外站提交器，支持 Chrome / Edge 与 Firefox 79+。">
+  <link rel="icon" href="./icon.svg">
   <style>
-    :root {
-      color-scheme: dark;
-      --bg: #060912;
-      --panel: rgba(15, 21, 36, 0.78);
-      --panel-solid: #10182a;
-      --border: rgba(126, 155, 214, 0.18);
-      --text: #eaf0ff;
-      --muted: #9aa9c4;
-      --accent: #7aa8ff;
-      --accent-2: #b98cff;
-      --accent-soft: rgba(122, 168, 255, 0.12);
-      --good: #69d8b5;
-      --radius: 18px;
-      --shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+    *{box-sizing:border-box}
+    :root{
+      --bg:#03050a;--ink:#eef4ff;--ink2:#c8d5ea;--muted:#8b9ab3;--faint:#5d6d86;
+      --line:rgba(148,180,230,.14);--line2:rgba(103,232,249,.34);
+      --cyan:#67e8f9;--sky:#38bdf8;--violet:#a78bfa;--green:#34d399;--amber:#fbbf24;
+      --mono:ui-monospace,SFMono-Regular,"Cascadia Code","JetBrains Mono",Consolas,monospace;
+      --sans:"Inter","Segoe UI Variable","Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
     }
+    html{scroll-behavior:smooth;scroll-padding-top:104px}
+    body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    ::selection{background:rgba(103,232,249,.24)}
+    .bg{position:fixed;inset:0;z-index:-2;background:
+      radial-gradient(900px 540px at 12% -8%,rgba(56,189,248,.17),transparent 62%),
+      radial-gradient(820px 540px at 88% 2%,rgba(167,139,250,.16),transparent 60%),
+      radial-gradient(760px 520px at 50% 104%,rgba(52,211,153,.07),transparent 66%),
+      linear-gradient(180deg,#03050a 0%,#040812 48%,#03050a 100%)}
+    .bg::before{content:"";position:absolute;inset:0;background-image:
+      linear-gradient(rgba(125,180,255,.055) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(125,180,255,.055) 1px,transparent 1px);
+      background-size:64px 64px;
+      -webkit-mask-image:radial-gradient(ellipse 85% 68% at 50% 22%,#000 32%,transparent 86%);
+      mask-image:radial-gradient(ellipse 85% 68% at 50% 22%,#000 32%,transparent 86%)}
+    #stars{position:fixed;inset:0;z-index:-1;width:100%;height:100%;opacity:.75;pointer-events:none}
 
-    * { box-sizing: border-box; }
+    .header{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;justify-content:center;padding:14px 16px;pointer-events:none}
+    .nav{pointer-events:auto;width:min(1180px,100%);display:flex;align-items:center;gap:16px;padding:9px 12px 9px 14px;border-radius:999px;background:rgba(5,9,17,.74);border:1px solid var(--line);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);box-shadow:0 14px 50px rgba(0,0,0,.45)}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+    .brand img{width:28px;height:28px;border-radius:8px;display:block}
+    .brand .ver{font:600 10.5px/1 var(--mono);color:var(--cyan);border:1px solid var(--line2);background:rgba(103,232,249,.08);padding:5px 8px;border-radius:999px}
+    .nav-links{display:flex;gap:2px;margin:0 auto}
+    .nav-links a{padding:8px 12px;border-radius:999px;font-size:13.5px;color:var(--muted);transition:.18s}
+    .nav-links a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+    .nav-actions{display:flex;align-items:center;gap:8px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:600 13.5px/1 var(--sans);cursor:pointer;transition:.2s;white-space:nowrap}
+    .btn:hover{border-color:rgba(125,211,252,.45);background:rgba(255,255,255,.08);transform:translateY(-1px)}
+    .btn.primary{background:linear-gradient(135deg,#eaf9ff,#a9e7ff 55%,#c4b5fd);color:#04111c;border-color:transparent;box-shadow:0 10px 30px rgba(56,189,248,.22)}
+    .btn.primary:hover{box-shadow:0 14px 40px rgba(56,189,248,.32);background:linear-gradient(135deg,#fff,#b9edff 55%,#d3c8ff)}
+    .btn.ghost{background:transparent}
+    .btn.sm{height:34px;padding:0 14px;font-size:12.5px}
+    .btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
 
-    html { scroll-behavior: smooth; }
+    .hero{padding:164px 20px 30px;text-align:center;position:relative}
+    .pill{display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border-radius:999px;border:1px solid var(--line2);background:rgba(103,232,249,.06);font:600 11.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#b7e9ff}
+    .pill .dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);animation:pulse 2.4s infinite}
+    @keyframes pulse{50%{opacity:.35}}
+    .hero h1{font-size:clamp(40px,6.4vw,78px);line-height:1.08;letter-spacing:-.025em;font-weight:760;margin:22px auto 18px;max-width:980px;background:linear-gradient(96deg,#fff 12%,#c7ecff 48%,#b4a6ff 92%);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .hero .lead{max-width:690px;margin:0 auto;color:var(--muted);font-size:16px;line-height:1.75}
+    .hero .lead strong{color:var(--ink2);font-weight:600}
+    .hero-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:28px 0 22px}
+    .hero-actions .btn{height:44px;padding:0 22px;font-size:14px}
+    .stats{display:flex;flex-wrap:wrap;justify-content:center;margin:0 auto;width:fit-content;max-width:100%;border:1px solid var(--line);border-radius:999px;background:rgba(6,10,18,.66);backdrop-filter:blur(10px);overflow:hidden}
+    .stats div{padding:10px 19px;border-right:1px solid var(--line);font-size:12.5px;color:var(--muted);white-space:nowrap}
+    .stats div:last-child{border-right:0}
+    .stats b{color:var(--ink);font-weight:600;font-family:var(--mono);font-size:12px;margin-right:7px}
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background:
-        radial-gradient(1100px 620px at 78% -10%, rgba(122, 168, 255, 0.16), transparent 60%),
-        radial-gradient(900px 560px at 8% 18%, rgba(185, 140, 255, 0.12), transparent 62%),
-        linear-gradient(180deg, #070b16 0%, var(--bg) 55%, #04060c 100%);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
+    .preview{max-width:1080px;margin:46px auto 0;position:relative}
+    .preview::before{content:"";position:absolute;inset:-20px -8% -30px;background:radial-gradient(ellipse at 50% 20%,rgba(56,189,248,.2),transparent 66%);filter:blur(8px);z-index:-1}
+    .window{border-radius:20px;border:1px solid rgba(125,211,252,.25);background:linear-gradient(180deg,#0a1220,#060a13);box-shadow:0 40px 120px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden;text-align:left}
+    .window-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02);font:500 12px var(--mono);color:var(--muted)}
+    .dots{display:flex;gap:6px;flex:0 0 auto}
+    .dots i{width:10px;height:10px;border-radius:50%;display:block}
+    .dots i:nth-child(1){background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+    .window-bar .url{flex:1;max-width:460px;margin:0 auto;text-align:center;padding:5px 12px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#9fb2cc}
+    .window-bar .tagline{font-size:11px;color:#7dd3fc;border:1px solid rgba(125,211,252,.25);padding:3px 8px;border-radius:999px;white-space:nowrap}
+    .browser-body{display:grid;grid-template-columns:minmax(0,1fr) 252px;min-height:420px}
+    .pm{min-width:0;padding:16px 18px;background:radial-gradient(600px 260px at 30% 0%,rgba(56,189,248,.08),transparent 70%),rgba(5,9,16,.55)}
+    .pm-nav{display:flex;align-items:center;gap:14px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden}
+    .pm-nav b{color:#8be9ff;font-weight:700}
+    .pm-nav .sp{flex:1}
+    .pm-title{display:flex;align-items:center;gap:10px;margin:16px 0 12px;font-size:15px;font-weight:700;letter-spacing:-.01em}
+    .pm-title em{font-style:normal;font-size:10.5px;color:var(--green);border:1px solid rgba(52,211,153,.35);background:rgba(52,211,153,.08);padding:2px 8px;border-radius:999px;font-weight:600}
+    .pm-card{border:1px solid var(--line);border-radius:14px;background:rgba(10,16,28,.72);padding:14px 16px;margin-bottom:12px}
+    .pm-card p{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+    .math{display:flex;align-items:center;gap:10px;font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:19px;color:#e8f4ff;padding:10px 12px;border-radius:10px;background:rgba(103,232,249,.05);border:1px solid rgba(103,232,249,.18);letter-spacing:.01em}
+    .math sub,.math sup{font-size:.62em}
+    .math .frac{display:inline-flex;flex-direction:column;align-items:center;font-size:.8em;line-height:1.05;margin:0 2px}
+    .math .frac i{font-style:normal;padding:0 3px}
+    .math .frac i:first-child{border-bottom:1px solid rgba(232,244,255,.6)}
+    .math .note{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--cyan);letter-spacing:.06em}
+    .mini-code{margin:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(3,6,12,.55);font:11.5px/1.7 var(--mono);color:#cbd7ea;overflow:auto;white-space:pre}
+    .mini-code .kw{color:#c4b5fd}.mini-code .ty{color:#67e8f9}.mini-code .str{color:#86efac}
+    .pm-tags{display:flex;flex-wrap:wrap;gap:6px}
+    .pm-tags span{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:rgba(255,255,255,.025)}
+
+    .ps{border-left:1px solid var(--line);padding:14px 14px;background:rgba(4,8,15,.7)}
+    .ps-head{display:flex;justify-content:space-between;align-items:center;font:600 11px var(--mono);letter-spacing:.08em;color:var(--muted);margin-bottom:12px}
+    .ps-head em{font-style:normal;color:var(--green);font-size:10px}
+    .swatches{display:flex;gap:7px;margin-bottom:14px}
+    .swatches i{width:20px;height:20px;border-radius:50%;background:var(--c);display:block;border:2px solid rgba(255,255,255,.14);box-shadow:0 0 10px rgba(255,255,255,.14)}
+    .swatches i.on{border-color:#fff}
+    .ps-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(148,180,230,.09);font-size:11.5px;color:var(--ink2)}
+    .ps-row:last-of-type{border-bottom:0}
+    .tg{width:28px;height:16px;border-radius:999px;background:rgba(255,255,255,.1);position:relative;display:block;flex:0 0 auto}
+    .tg::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#93a6c2;transition:.2s}
+    .tg.on{background:rgba(52,211,153,.28)}
+    .tg.on::after{left:14px;background:var(--green);box-shadow:0 0 10px rgba(52,211,153,.7)}
+    .ps-names{margin-top:12px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.025);font-size:11px;color:var(--muted);line-height:1.9}
+    .ps-names b{color:var(--ink2)}
+    .ps-names em{font-style:normal;color:var(--cyan);font-family:var(--mono);font-size:10px}
+
+    .section{position:relative;padding:86px 20px}
+    .container{width:min(1160px,100%);margin:0 auto}
+    .section-head{max-width:720px;margin:0 auto 42px;text-align:center}
+    .kicker{display:inline-flex;align-items:center;gap:10px;font:600 11.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--cyan)}
+    .kicker::before,.kicker::after{content:"";width:22px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+    .kicker::after{background:linear-gradient(90deg,var(--cyan),transparent)}
+    .section-head h2{font-size:clamp(28px,4vw,44px);letter-spacing:-.02em;margin:14px 0 12px;font-weight:700;line-height:1.2}
+    .section-head p{color:var(--muted);margin:0;font-size:15px}
+
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+    .card{position:relative;padding:22px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(16,24,40,.72),rgba(8,12,22,.8));overflow:hidden;transition:transform .22s,border-color .22s,box-shadow .22s}
+    .card::after{content:"";position:absolute;inset:0;background:radial-gradient(400px 160px at var(--x,50%) var(--y,0%),rgba(103,232,249,.09),transparent 70%);opacity:0;transition:opacity .25s;pointer-events:none}
+    .card:hover{transform:translateY(-3px);border-color:rgba(125,211,252,.32);box-shadow:0 18px 50px rgba(56,189,248,.08)}
+    .card:hover::after{opacity:1}
+    .card .num{font:600 11px var(--mono);letter-spacing:.12em;color:var(--cyan)}
+    .card .icon{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:rgba(103,232,249,.07);display:grid;place-items:center;margin:12px 0 14px}
+    .card .icon svg{width:20px;height:20px;fill:none;stroke:var(--cyan);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .card h3{margin:0 0 8px;font-size:17px;letter-spacing:-.01em}
+    .card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.7}
+    .card .metrics{display:flex;gap:22px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+    .card .metrics b{display:block;color:var(--ink);font-size:13.5px;font-weight:600;margin-bottom:2px}
+
+    .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+    .step{position:relative;padding:22px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(14,21,36,.72),rgba(8,12,21,.82))}
+    .step .no{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--line2);background:rgba(103,232,249,.08);color:var(--cyan);font:600 11px var(--mono);letter-spacing:.08em}
+    .step h3{margin:14px 0 8px;font-size:16px}
+    .step p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.7}
+    .step code,.inline-code{font:12px var(--mono);color:#b7e9ff;background:rgba(103,232,249,.07);border:1px solid var(--line);padding:1px 6px;border-radius:6px;white-space:nowrap}
+
+    .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:rgba(9,14,24,.7)}
+    table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:620px}
+    th,td{padding:12px 16px;border-bottom:1px solid var(--line);text-align:left}
+    tr:last-child td{border-bottom:0}
+    th{color:var(--muted);font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;background:rgba(255,255,255,.02)}
+    td code{font:12px var(--mono);color:#b7e9ff;background:rgba(103,232,249,.06);padding:1px 6px;border-radius:6px;border:1px solid var(--line)}
+    .yes{color:var(--green);font-weight:600}.no{color:var(--faint)}
+    td.current{background:rgba(56,189,248,.07)}
+
+    .download-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+    .dl-card,.info-card{padding:24px;border-radius:20px;border:1px solid rgba(103,232,249,.28);background:linear-gradient(180deg,rgba(15,24,42,.8),rgba(7,11,20,.86));box-shadow:0 24px 70px rgba(0,0,0,.35)}
+    .dl-card{position:relative;overflow:hidden}
+    .dl-card.ff{border-color:rgba(167,139,250,.3);background:linear-gradient(180deg,rgba(22,18,44,.8),rgba(8,9,20,.86))}
+    .dl-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .badge{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:999px;font:600 11px var(--mono);letter-spacing:.06em;border:1px solid var(--line2);color:var(--cyan);background:rgba(103,232,249,.07)}
+    .badge.violet{color:#c4b5fd;border-color:rgba(167,139,250,.34);background:rgba(167,139,250,.09)}
+    .badge.green{color:var(--green);border-color:rgba(52,211,153,.32);background:rgba(52,211,153,.07)}
+    .dl-card h3{margin:16px 0 4px;font:700 17px/1.4 var(--mono);word-break:break-all}
+    .dl-card .sub{color:var(--muted);font-size:13px}
+    .dl-meta{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 18px}
+    .chip{padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.03);font:11.5px var(--mono);color:var(--muted);word-break:break-all}
+    .chip b{color:var(--ink2);font-weight:600}
+    .dl-actions{display:flex;flex-wrap:wrap;gap:10px}
+    .info-card h3{margin:0 0 14px;font-size:16px}
+    .build-list{margin:0;display:grid;gap:0}
+    .build-list div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+    .build-list div:last-child{border-bottom:0}
+    .build-list dt{color:var(--muted);flex:0 0 auto}
+    .build-list dd{margin:0;color:var(--ink2);text-align:right;word-break:break-all;font-family:var(--mono);font-size:12px}
+    .build-hint{margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+
+    details{border:1px solid var(--line);border-radius:14px;background:rgba(9,14,24,.62);margin-bottom:10px;overflow:hidden}
+    details summary{cursor:pointer;padding:15px 18px;font-weight:600;font-size:14.5px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px}
+    details summary::-webkit-details-marker{display:none}
+    details summary::after{content:'+';color:var(--cyan);font:400 19px/1 var(--mono);transition:transform .2s}
+    details[open] summary::after{transform:rotate(45deg)}
+    details .body{padding:0 18px 16px;color:var(--muted);font-size:13.5px;line-height:1.8}
+    details .body code{font:12px var(--mono);color:#b7e9ff;background:rgba(103,232,249,.06);padding:1px 5px;border-radius:5px}
+
+    footer{border-top:1px solid var(--line);padding:30px 20px 44px;color:var(--muted);font-size:13px}
+    footer .container{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+    footer .flinks{display:flex;flex-wrap:wrap;gap:16px}
+    footer a:hover{color:var(--cyan)}
+
+    .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+    .reveal.in{opacity:1;transform:none}
+    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.pill .dot{animation:none}}
+    @media (max-width:900px){
+      .nav-links{display:none}
+      .nav{justify-content:space-between}
+      .browser-body{grid-template-columns:minmax(0,1fr)}
+      .ps{border-left:0;border-top:1px solid var(--line)}
+      .download-layout{grid-template-columns:minmax(0,1fr)}
+      .section{padding:68px 16px}
+      .hero{padding-top:132px}
     }
-
-    #site-sky {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      overflow: hidden;
-      pointer-events: none;
-    }
-    #site-sky canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-    #site-sky .starfield-backdrop {
-      inset: -48px;
-      width: calc(100% + 96px);
-      height: calc(100% + 96px);
-      animation: site-sky-drift 80s linear infinite alternate paused;
-      will-change: transform;
-    }
-    @keyframes site-sky-drift {
-      from { transform: translate3d(32px, -10px, 0); }
-      to { transform: translate3d(-32px, 10px, 0); }
-    }
-    main, footer { position: relative; z-index: 1; }
-
-    a { color: inherit; text-decoration: none; }
-
-    .nav {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      padding: 16px clamp(18px, 5vw, 64px);
-      background: rgba(6, 9, 18, 0.72);
-      border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(18px);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-    }
-
-    .brand-mark {
-      width: 32px;
-      height: 32px;
-      display: grid;
-      place-items: center;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      box-shadow: 0 0 22px rgba(122, 168, 255, 0.45);
-      animation: mark-pulse 4s ease-in-out infinite;
-    }
-
-    @keyframes mark-pulse {
-      50% { box-shadow: 0 0 34px rgba(185, 140, 255, 0.6); }
-    }
-
-    .nav-links { display: flex; flex-wrap: wrap; gap: 6px; }
-    .nav-links a {
-      padding: 8px 13px;
-      border-radius: 999px;
-      color: var(--muted);
-      font-size: 14px;
-      transition: color 0.2s, background 0.2s;
-    }
-    .nav-links a:hover,
-    .nav-links a:focus-visible { color: var(--text); background: var(--accent-soft); }
-
-    main { width: min(1160px, calc(100% - 36px)); margin: 0 auto; }
-
-    .hero {
-      position: relative;
-      padding: clamp(70px, 11vw, 140px) 0 70px;
-      text-align: center;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 15px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: rgba(14, 22, 40, 0.7);
-      color: var(--muted);
-      font-size: 13px;
-      letter-spacing: 0.08em;
-    }
-    .eyebrow i {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--good);
-      box-shadow: 0 0 12px var(--good);
-    }
-
-    h1 {
-      margin: 26px 0 18px;
-      font-size: clamp(46px, 8vw, 94px);
-      line-height: 1.02;
-      letter-spacing: -0.045em;
-      background: linear-gradient(100deg, #ffffff 10%, #9ec4ff 45%, #c7a0ff 75%, #ffffff 95%);
-      background-size: 220% auto;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: shine 9s linear infinite;
-    }
-
-    @keyframes shine { to { background-position: 220% center; } }
-
-    .hero p.lead {
-      max-width: 760px;
-      margin: 0 auto;
-      color: #c5d2ea;
-      font-size: clamp(15px, 2vw, 19px);
-      line-height: 1.85;
-    }
-
-    .hero-actions {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-top: 36px;
-    }
-
-    .btn {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      min-height: 46px;
-      padding: 0 24px;
-      border-radius: 13px;
-      border: 1px solid var(--border);
-      background: rgba(18, 28, 49, 0.9);
-      color: var(--text);
-      font: inherit;
-      font-size: 15px;
-      cursor: pointer;
-      overflow: hidden;
-      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
-    }
-    .btn:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35); }
-    .btn.primary {
-      border-color: transparent;
-      background: linear-gradient(120deg, #4f86ff, #9a6dff);
-      color: #fff;
-      box-shadow: 0 14px 38px rgba(84, 117, 255, 0.32);
-    }
-    .btn.primary::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.28), transparent 70%);
-      transform: translateX(-120%);
-      transition: transform 0.65s;
-    }
-    .btn.primary:hover::after { transform: translateX(120%); }
-    .btn:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
-    .tabs { display: inline-flex; margin-top: 32px; padding: 5px; border: 1px solid var(--border); border-radius: 14px; background: rgba(10, 16, 29, 0.75); }
-    .tab { padding: 9px 20px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; transition: background 0.2s, color 0.2s; }
-    .tab[aria-selected="true"] { background: var(--accent-soft); color: var(--text); box-shadow: inset 0 0 0 1px rgba(122, 168, 255, 0.35); }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin: 28px 0 90px;
-    }
-    .stat {
-      padding: 20px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--panel);
-      text-align: center;
-      backdrop-filter: blur(12px);
-    }
-    .stat strong { display: block; font-size: 26px; background: linear-gradient(120deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .stat span { color: var(--muted); font-size: 13px; }
-
-    section { padding: 62px 0; scroll-margin-top: 80px; }
-    .section-head { max-width: 720px; margin-bottom: 34px; }
-    .section-head h2 { margin: 0 0 12px; font-size: clamp(28px, 4vw, 42px); letter-spacing: -0.02em; }
-    .section-head p { margin: 0; color: var(--muted); line-height: 1.8; }
-
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .card {
-      position: relative;
-      padding: 25px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--panel);
-      backdrop-filter: blur(14px);
-      overflow: hidden;
-      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
-    }
-    .card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(420px 160px at var(--x, 50%) 0%, var(--accent-soft), transparent 70%);
-      opacity: 0;
-      transition: opacity 0.25s;
-      pointer-events: none;
-    }
-    .card:hover { transform: translateY(-5px); border-color: rgba(122, 168, 255, 0.45); box-shadow: var(--shadow); }
-    .card:hover::before { opacity: 1; }
-    .card h3 { margin: 14px 0 8px; font-size: 18px; }
-    .card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.75; }
-    .icon {
-      width: 42px;
-      height: 42px;
-      display: grid;
-      place-items: center;
-      border-radius: 12px;
-      background: linear-gradient(135deg, rgba(122, 168, 255, 0.22), rgba(185, 140, 255, 0.16));
-      border: 1px solid rgba(122, 168, 255, 0.3);
-    }
-    .icon svg { width: 22px; height: 22px; stroke: #bcd4ff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
-    table { width: 100%; border-collapse: collapse; min-width: 620px; }
-    th, td { padding: 15px 20px; text-align: left; border-bottom: 1px solid rgba(126, 155, 214, 0.12); font-size: 14px; }
-    th { color: var(--muted); font-weight: 600; background: rgba(8, 13, 24, 0.5); }
-    tr:last-child td { border-bottom: 0; }
-    td:first-child { color: #cbd7ee; width: 34%; }
-    td.current { background: rgba(122, 168, 255, 0.07); }
-    .yes { color: var(--good); }
-    .no { color: #6f7d94; }
-
-    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: step; }
-    .step { position: relative; padding: 28px 24px 24px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
-    .step::before {
-      counter-increment: step;
-      content: "0" counter(step);
-      position: absolute;
-      top: -16px;
-      left: 22px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: linear-gradient(120deg, #4f86ff, #9a6dff);
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .step h3 { margin: 10px 0 8px; font-size: 17px; }
-    .step p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.75; }
-    code { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 0.92em; color: #b9d2ff; }
-
-    details { border: 1px solid var(--border); border-radius: 14px; background: var(--panel); padding: 0 20px; margin-top: 12px; }
-    summary { padding: 17px 0; cursor: pointer; font-size: 15px; color: #dbe6ff; }
-    details p { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.85; }
-
-    .build {
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 20px;
-      padding: 30px;
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      background: linear-gradient(140deg, rgba(20, 31, 55, 0.9), rgba(11, 17, 31, 0.92));
-      box-shadow: var(--shadow);
-    }
-    .build h3 { margin: 0 0 10px; font-size: 24px; }
-    .build p { color: var(--muted); line-height: 1.8; }
-    .build dl { display: grid; grid-template-columns: 90px 1fr; gap: 10px 16px; margin: 18px 0 0; font-size: 13px; }
-    .build dt { color: var(--muted); }
-    .build dd { margin: 0; word-break: break-all; color: #cfe0ff; }
-    .build .side { display: flex; flex-direction: column; justify-content: center; gap: 14px; }
-
-    footer { margin-top: 60px; padding: 40px 0 60px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 12px 26px; justify-content: space-between; }
-    footer a:hover { color: var(--text); }
-
-    .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s ease, transform 0.7s ease; }
-    .reveal.visible { opacity: 1; transform: none; }
-
-    @media (max-width: 900px) {
-      .grid, .steps { grid-template-columns: repeat(2, 1fr); }
-      .stats { grid-template-columns: repeat(2, 1fr); }
-      .build { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 620px) {
-      .nav-links { display: none; }
-      .grid, .steps { grid-template-columns: 1fr; }
-      .hero { padding-top: 56px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after { animation: none !important; transition: none !important; }
-      .reveal { opacity: 1; transform: none; }
+    @media (max-width:640px){
+      .nav-actions .ghost{display:none}
+      .brand .ver{display:none}
+      .stats{border-radius:16px}
+      .stats div{flex:1 1 50%;border-right:0;border-bottom:1px solid var(--line);padding:9px 12px}
+      .stats div:nth-last-child(-n+2){border-bottom:0}
+      .btn{height:38px;padding:0 14px}
     }
   </style>
 </head>
 <body>
-  <div id="site-sky" aria-hidden="true"><canvas class="starfield"></canvas></div>
+<div class="bg" aria-hidden="true"></div>
+<canvas id="stars" aria-hidden="true"></canvas>
 
-  <header class="nav">
-    <a class="brand" href="../">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="19" height="19"><title>Asterveil</title><path fill="#fff" d="M12 2.5 14.3 9l6.7 3-6.7 3-2.3 6.5L9.7 15 3 12l6.7-3z"/></svg>
-      </span>
-      Asterveil
+<header class="header">
+  <nav class="nav" aria-label="页面导航">
+    <a class="brand" href="#top">
+      <img src="./icon.svg" alt="" width="28" height="28">
+      <span id="brand-name">Asterveil</span>
+      <span class="ver" id="nav-version">v0.2.4</span>
     </a>
-    <nav class="nav-links" aria-label="页面导航">
-      <a href="#features">功能</a>
+    <div class="nav-links">
+      <a href="#features">核心能力</a>
       <a href="#editions">版本</a>
       <a href="#install">安装</a>
+      <a href="#download">下载</a>
       <a href="#detail">细节</a>
-      <a href="#build">下载</a>
-    </nav>
-  </header>
+      <a href="#faq">常见问题</a>
+    </div>
+    <div class="nav-actions">
+      <a class="btn ghost sm" href="../">产品列表</a>
+      <a class="btn primary sm" href="../../Asterveil-0.2.4-chrome.zip" data-download="chrome" download>下载普通版</a>
+    </div>
+  </nav>
+</header>
 
-  <main>
-    <section class="hero reveal">
-      <span class="eyebrow"><i aria-hidden="true"></i>面向 7FA4 的浏览器扩展</span>
-      <h1 id="hero-title">Asterveil</h1>
-      <p class="lead" id="hero-desc">页面美化、主题配色、Markdown 作答、Better Names 与外站提交器。两个入口共用设置，本地离线也能工作。</p>
-      <div class="hero-actions">
-        <a class="btn primary" id="hero-download" href="../../Asterveil-0.2.3-chrome.zip" download>下载普通版</a>
-        <a class="btn" id="hero-download-firefox" href="../../Asterveil-0.2.3-firefox.zip" download>下载 Firefox 版</a>
-        <a class="btn" id="other-edition" href="../asterveil-pro/">查看 Pro 版</a>
-      </div>
-    </section>
-
-    <div class="stats reveal">
-      <div class="stat"><strong id="stat-version">0.2.3</strong><span>当前版本</span></div>
-      <div class="stat"><strong>7</strong><span>主题配色</span></div>
-      <div class="stat"><strong>2</strong><span>站点入口</span></div>
-      <div class="stat"><strong>79+</strong><span>Firefox / NOI Linux</span></div>
+<main id="top">
+  <section class="hero">
+    <span class="pill"><i class="dot"></i>Asterveil · <span id="hero-version">v0.2.4</span> · OPEN SOURCE · CHROME / EDGE / FIREFOX 79+</span>
+    <h1>把 7FA4 的每一页，改成你想要的样子。</h1>
+    <p class="lead" id="hero-desc">页面美化、主题配色、Markdown 作答、Better Names 与外站提交器。<strong>模块独立启停，本地离线可用；Chrome / Edge 与 NOI Linux 的 Firefox 79 全覆盖。</strong></p>
+    <div class="hero-actions">
+      <a class="btn primary" href="../../Asterveil-0.2.4-chrome.zip" data-download="chrome" download id="hero-download">下载普通版</a>
+      <a class="btn" href="../../Asterveil-0.2.4-firefox.zip" data-download="firefox" download id="hero-download-firefox">下载 Firefox 版</a>
+      <a class="btn ghost" href="../asterveil-pro/" id="other-edition">查看 Pro 版</a>
+    </div>
+    <div class="stats">
+      <div><b id="stat-version">v0.2.4</b>最新版本</div>
+      <div><b id="stat-date">—</b>发布日期</div>
+      <div><b id="stat-size">—</b>扩展包大小</div>
+      <div><b>7 套</b>主题配色</div>
+      <div><b>79+</b>Firefox 最低版本</div>
     </div>
 
-    <section id="features" class="reveal">
-      <div class="section-head">
+    <div class="preview reveal">
+      <div class="window">
+        <div class="window-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="url">https://jx.7fa4.cn:8888/problem/73558</span>
+          <span class="tagline">Asterveil 实机界面模拟</span>
+        </div>
+        <div class="browser-body">
+          <div class="pm">
+            <div class="pm-nav"><b>7FA4</b><span>首页</span><span>题库</span><span>评测</span><span>计划</span><span>聊天</span><span class="sp"></span><span>Leo_hele</span></div>
+            <div class="pm-title">E1.4.4.1 区间求和 <em>已通过</em></div>
+            <div class="pm-card">
+              <p>给定长度为 n 的数列，m 次询问区间和；下证调和级数收敛并估计误差上界。</p>
+              <div class="math">∑<sub>k=1</sub><sup>n</sup><span class="frac"><i>1</i><i>k²</i></span> = <span class="frac"><i>π²</i><i>6</i></span> − <span class="frac"><i>1</i><i>n</i></span> + O(n<sup>−2</sup>)<span class="note">KaTeX 0.18</span></div>
+            </div>
+            <div class="pm-card" style="margin-bottom:0">
+              <pre class="mini-code"><span class="kw">for</span> (<span class="ty">int</span> i = 1; i &lt;= n; ++i) pre[i] = pre[i - 1] + a[i];
+cout &lt;&lt; pre[r] - pre[l - 1] &lt;&lt; <span class="str">'\n'</span>;</pre>
+            </div>
+            <div class="pm-tags" style="margin-top:12px"><span>页面美化</span><span>七套主题</span><span>Markdown Editor</span><span>Better Names</span></div>
+          </div>
+          <aside class="ps">
+            <div class="ps-head">星芒设置 <em>● 已启用</em></div>
+            <div class="swatches" aria-hidden="true">
+              <i class="on" style="--c:#93c5fd"></i><i style="--c:#5eead4"></i><i style="--c:#c084fc"></i>
+              <i style="--c:#f9a8d4"></i><i style="--c:#fcd34d"></i><i style="--c:#94a3b8"></i><i style="--c:#f87171"></i>
+            </div>
+            <div class="ps-row"><span>页面美化</span><i class="tg on"></i></div>
+            <div class="ps-row"><span>Markdown Editor</span><i class="tg on"></i></div>
+            <div class="ps-row"><span>Better Names</span><i class="tg on"></i></div>
+            <div class="ps-row"><span>本地头像替换</span><i class="tg on"></i></div>
+            <div class="ps-row"><span>聊天器</span><i class="tg on"></i></div>
+            <div class="ps-row"><span>外站提交器</span><i class="tg"></i></div>
+            <div class="ps-names"><span><em>2194</em> → <b>何乐</b></span><br><span><em>2025005011</em> → <b>Leo</b></span></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker">CORE CAPABILITIES</span>
         <h2>一个扩展，覆盖整个 7FA4</h2>
         <p>模块独立启停，关闭后恢复原站外观和交互。所有美化都在本地完成，不替换网站脚本。</p>
       </div>
-      <div class="grid" id="feature-grid"></div>
-    </section>
+      <div class="cards" id="feature-grid"></div>
+    </div>
+  </section>
 
-    <section id="editions" class="reveal">
-      <div class="section-head">
+  <section class="section" id="editions">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker">EDITIONS</span>
         <h2>普通版与 Pro</h2>
         <p>两者共享设置、草稿和模块边界；同一浏览器配置中同时启用时，普通版自动让位给 Pro。</p>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap reveal">
         <table>
           <thead><tr><th>能力</th><th>Asterveil</th><th>Asterveil Pro</th></tr></thead>
           <tbody>
             <tr><td>页面美化、主题与深浅色</td><td class="yes">支持</td><td class="yes">支持</td></tr>
             <tr><td>Markdown / 公式预览、草稿、PNG 导出</td><td class="yes">支持</td><td class="yes">支持</td></tr>
             <tr><td>Better Names、本地头像、计划日期条</td><td class="yes">支持</td><td class="yes">支持</td></tr>
-            <tr><td>外站提交器</td><td class="yes">支持</td><td class="yes">支持</td></tr>
+            <tr><td>聊天器（7FA4 Chat）与外站提交器</td><td class="yes">支持</td><td class="yes">支持</td></tr>
+            <tr><td>Firefox 79（NOI Linux 2.0）</td><td class="yes">支持</td><td class="yes">支持</td></tr>
             <tr><td>PDF 导出与上传提交</td><td class="no">不包含</td><td class="yes">支持</td></tr>
             <tr><td>加密 Better Names 数据源同步</td><td class="no">不包含</td><td class="yes">支持</td></tr>
-            <tr><td>Firefox 79（NOI Linux 2.0）</td><td class="yes">支持</td><td class="yes">支持</td></tr>
             <tr><td>本地更新器签名更新</td><td class="yes">可选安装（Chrome / Edge）</td><td class="yes">可选安装（Chrome / Edge）</td></tr>
           </tbody>
         </table>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section id="install" class="reveal">
-      <div class="section-head">
-        <h2>三步安装</h2>
-        <p>这里提供的是仅插件包。带本地更新器的安装包从 GitHub Releases 获取。</p>
+  <section class="section" id="install">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker">INSTALLATION</span>
+        <h2>三步安装，两种浏览器</h2>
+        <p>这里提供的是仅插件包；带本地更新器的安装包从 GitHub Releases 获取。</p>
       </div>
-      <div class="steps">
-        <article class="step"><h3>下载并解压</h3><p>选择普通版或 Pro 的 ZIP，解压到一个固定目录。后续更新会替换这个目录。</p></article>
-        <article class="step"><h3>加载扩展</h3><p>打开 <code>chrome://extensions</code> 或 <code>edge://extensions</code>，开启开发者模式，点击“加载已解压的扩展程序”并选择解压目录。</p></article>
-        <article class="step"><h3>刷新站点</h3><p>刷新 7FA4 页面后，右下角星芒按钮打开设置。两个入口共用同一份本地设置。</p></article>
+      <div class="flow">
+        <article class="step reveal"><span class="no">CHROME / EDGE · 01</span><h3>下载并解压</h3><p>选择普通版或 Pro 的 chrome ZIP，解压到一个固定目录。后续更新会替换这个目录。</p></article>
+        <article class="step reveal"><span class="no">CHROME / EDGE · 02</span><h3>加载扩展</h3><p>打开 <code>chrome://extensions</code> 或 <code>edge://extensions</code>，开启开发者模式，点击「加载已解压的扩展程序」并选择解压目录。</p></article>
+        <article class="step reveal"><span class="no">CHROME / EDGE · 03</span><h3>刷新站点</h3><p>刷新 7FA4 页面后，右下角星芒按钮打开设置。两个入口共用同一份本地设置。</p></article>
+        <article class="step reveal"><span class="no">FIREFOX · 01</span><h3>下载 Firefox 版并解压</h3><p>普通版与 Pro 均有对应的 <code>-firefox.zip</code>，解压到一个固定目录（里面就是 <code>manifest.json</code>）。</p></article>
+        <article class="step reveal"><span class="no">FIREFOX · 02</span><h3>临时载入</h3><p>地址栏打开 <code>about:debugging#/runtime/this-firefox</code>，点「临时载入附加组件」，选择解压目录里的 <code>manifest.json</code>。</p></article>
+        <article class="step reveal"><span class="no">FIREFOX · 03</span><h3>刷新站点</h3><p>刷新 7FA4 页面即可使用。Firefox 79 未签名扩展为临时载入，重启浏览器后需重新载入一次；更新器仅支持 Chrome / Edge。</p></article>
       </div>
-      <div class="section-head" style="margin-top:36px">
-        <h2>Firefox（NOI Linux 2.0）</h2>
-        <p>NOI Linux 2.0 自带 Firefox 79，使用单独的 MV2 构建（Linux 可用）。</p>
-      </div>
-      <div class="steps">
-        <article class="step"><h3>下载 Firefox 版 ZIP</h3><p>普通版或 Pro 均有对应的 <code>-firefox.zip</code>，解压到一个固定目录（里面就是 <code>manifest.json</code>）。</p></article>
-        <article class="step"><h3>临时载入</h3><p>地址栏打开 <code>about:debugging#/runtime/this-firefox</code>，点“临时载入附加组件”，选择解压目录里的 <code>manifest.json</code>。</p></article>
-        <article class="step"><h3>刷新站点</h3><p>刷新 7FA4 页面即可使用。Firefox 79 未签名扩展为临时载入，重启浏览器后需重新载入一次；更新器仅支持 Chrome / Edge。</p></article>
-      </div>
-    </section>
+    </div>
+  </section>
 
-    <section id="detail" class="reveal">
-      <div class="section-head">
+  <section class="section" id="download">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker">DISTRIBUTION</span>
+        <h2>当前版本，即装即用</h2>
+        <p>当前发行版本 <span class="inline-code" data-version>v0.2.4</span>，Chrome / Edge 与 Firefox 79+ 各有对应安装包，支持 SHA-256 校验。</p>
+      </div>
+      <div class="download-layout reveal" style="margin-bottom:16px">
+        <div class="dl-card">
+          <div class="dl-top">
+            <span class="badge">CHROME / EDGE · MANIFEST V3</span>
+            <span class="badge green">推荐</span>
+          </div>
+          <h3 id="dl-chrome-file">Asterveil-0.2.4-chrome.zip</h3>
+          <div class="sub">解压后在 <code class="inline-code">chrome://extensions</code> 加载已解压的扩展程序</div>
+          <div class="dl-meta">
+            <span class="chip">版本 <b id="dl-chrome-version">0.2.4</b></span>
+            <span class="chip">大小 <b id="dl-chrome-size">—</b></span>
+          </div>
+          <div class="dl-actions">
+            <a class="btn primary" href="../../Asterveil-0.2.4-chrome.zip" data-download="chrome" download id="build-download">下载普通版</a>
+            <button class="btn" type="button" id="copy-sha-chrome" data-sha="">复制 SHA-256</button>
+          </div>
+          <div class="dl-meta" style="margin-bottom:0"><span class="chip" style="flex:1 1 100%">SHA-256 <b id="dl-chrome-sha">—</b></span></div>
+        </div>
+        <div class="dl-card ff">
+          <div class="dl-top">
+            <span class="badge violet">FIREFOX · MANIFEST V2 · 79+</span>
+            <span class="badge violet">NOI Linux 2.0</span>
+          </div>
+          <h3 id="dl-firefox-file">Asterveil-0.2.4-firefox.zip</h3>
+          <div class="sub">解压后在 <code class="inline-code">about:debugging#/runtime/this-firefox</code> 临时载入 <code>manifest.json</code></div>
+          <div class="dl-meta">
+            <span class="chip">版本 <b id="dl-firefox-version">0.2.4</b></span>
+            <span class="chip">大小 <b id="dl-firefox-size">—</b></span>
+          </div>
+          <div class="dl-actions">
+            <a class="btn" href="../../Asterveil-0.2.4-firefox.zip" data-download="firefox" download id="build-download-firefox">下载 Firefox 版</a>
+            <button class="btn" type="button" id="copy-sha-firefox" data-sha="">复制 SHA-256</button>
+          </div>
+          <div class="dl-meta" style="margin-bottom:0"><span class="chip" style="flex:1 1 100%">SHA-256 <b id="dl-firefox-sha">—</b></span></div>
+        </div>
+      </div>
+      <div class="info-card reveal">
+        <h3>当前构建信息</h3>
+        <dl class="build-list">
+          <div><dt>版本</dt><dd id="build-version">—</dd></div>
+          <div><dt>构建时间</dt><dd id="build-time">—</dd></div>
+          <div><dt>Chrome / Edge 大小</dt><dd id="build-size">—</dd></div>
+          <div><dt>Chrome / Edge SHA-256</dt><dd id="build-sha">—</dd></div>
+          <div><dt>Firefox 版</dt><dd id="build-firefox">—</dd></div>
+        </dl>
+        <p class="build-hint" id="build-hint">正在读取构建信息…</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="detail">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="kicker">DETAILS</span>
         <h2>更多细节</h2>
         <p>以下行为不会修改网站业务数据，只处理页面展示、本地草稿和用户主动触发的操作。</p>
       </div>
-      <details><summary>编辑器与公式</summary><p>编辑器支持标题、表格、代码、任务列表，以及 <code>$…$</code>、<code>$$…$$</code>、<code>\(…\)</code>、<code>\[…\]</code> 和双反斜杠分隔符。按 <code>Ctrl+F</code> 查找、<code>Ctrl+H</code> 聚焦替换框，支持区分大小写、单次/全部替换与撤销。代码中的公式文本保持原样，Markdown 先经 DOMPurify 清理再用非信任模式渲染 KaTeX。</p></details>
-      <details><summary>图片、PDF 与提交</summary><p>普通版可导出白底 PNG；Pro 另可按 A4 分页导出 PDF，并把上传的 PDF 在本地逐页转成图片后预览提交。图片来源支持 HTTP/HTTPS、相对链接和内嵌图片；跨域受限时可授权后由扩展后台读取，单张最大 10 MB。最终通过原站 multipart 表单提交图片，保留题目参数与隐藏字段，不会直接向服务器发送 PDF。</p></details>
-      <details><summary>主题、背景与头像</summary><p>七项配色包含雾蓝、松绿、鸢紫、蔷薇、琥珀、岩灰与自定义。浅色会自动生成满足对比度的文字强调色；显示模式可选浅色、深色或跟随系统。自定义背景只作用于页面底层，导航、卡片和表格保留底色；图片仅在本地裁剪压缩，不会上传。头像替换用本地生成的 SVG 拦截 Gravatar 及镜像请求，七种样式按用户标识稳定生成。</p></details>
-      <details><summary>聊天、计划与提交器</summary><p><code>/chat</code> 由独立聊天器接管，会话与消息走站点官方接口，每 5 秒刷新当前会话，支持 Markdown 公式与群管理。计划页提供可拖动、可键盘微调的日期目录。工具栏提交器整合 7FA4 Submitter 0.1.13，覆盖洛谷、UOJ、QOJ、Codeforces、AtCoder、vjudge 等站点，发送时只读取当前标签页并向选定 7FA4 入口提交字段，不收集 Cookie。</p></details>
-      <details><summary>权限与数据边界</summary><p>Chrome / Edge 正式包声明 <code>storage</code>、<code>activeTab</code>、<code>scripting</code>、<code>declarativeNetRequest</code>、<code>alarms</code>、<code>nativeMessaging</code> 及提交目标的精确主机权限。Firefox 79 版为 MV2 构建，不含 <code>scripting</code> / <code>declarativeNetRequest</code> 等 MV3 专有权限，改用 <code>tabs.executeScript</code>、<code>contentScripts.register</code> 与内容脚本替换等兼容实现。没有全站内容脚本、远程代码加载或 jQuery 注入。设置与草稿保存在浏览器本地，卸载扩展会一并删除。</p></details>
-    </section>
-
-    <section id="build" class="reveal">
-      <div class="build">
-        <div>
-          <h3>当前构建</h3>
-          <p id="build-hint">正在读取构建信息…</p>
-          <dl>
-            <dt>版本</dt><dd id="build-version">—</dd>
-            <dt>构建时间</dt><dd id="build-time">—</dd>
-            <dt>大小</dt><dd id="build-size">—</dd>
-            <dt>SHA-256</dt><dd id="build-sha">—</dd>
-            <dt>Firefox 版</dt><dd id="build-firefox">—</dd>
-          </dl>
-        </div>
-        <div class="side">
-          <a class="btn primary" id="build-download" href="../../Asterveil-0.2.3-chrome.zip" download>下载普通版</a>
-          <a class="btn" id="build-download-firefox" href="../../Asterveil-0.2.3-firefox.zip" download>下载 Firefox 版</a>
-          <a class="btn" href="../">返回产品列表</a>
-          <a class="btn" href="https://github.com/Leo-hele/Asterveil">GitHub 仓库</a>
-        </div>
+      <div class="reveal">
+        <details open><summary>编辑器与公式</summary><div class="body">编辑器支持标题、表格、代码、任务列表，以及 <code>$…$</code>、<code>$$…$$</code>、<code>\(…\)</code>、<code>\[…\]</code> 和双反斜杠分隔符。按 <code>Ctrl+F</code> 查找、<code>Ctrl+H</code> 聚焦替换框，支持区分大小写、单次/全部替换与撤销。代码中的公式文本保持原样，Markdown 先经 DOMPurify 清理再用非信任模式渲染 KaTeX。</div></details>
+        <details><summary>图片、PDF 与提交</summary><div class="body">普通版可导出白底 PNG；Pro 另可按 A4 分页导出 PDF，并把上传的 PDF 在本地逐页转成图片后预览提交。图片来源支持 HTTP/HTTPS、相对链接和内嵌图片；跨域受限时可授权后由扩展后台读取，单张最大 10 MB。最终通过原站 multipart 表单提交图片，保留题目参数与隐藏字段，不会直接向服务器发送 PDF。</div></details>
+        <details><summary>主题、背景与头像</summary><div class="body">七项配色包含雾蓝、松绿、鸢紫、蔷薇、琥珀、岩灰与自定义。浅色会自动生成满足对比度的文字强调色；显示模式可选浅色、深色或跟随系统。自定义背景只作用于页面底层，导航、卡片和表格保留底色；图片仅在本地裁剪压缩，不会上传。头像替换用本地生成的 SVG 拦截 Gravatar 及镜像请求，七种样式按用户标识稳定生成。</div></details>
+        <details><summary>聊天、计划与提交器</summary><div class="body"><code>/chat</code> 页面由独立聊天器接管（用户菜单 7FA4chat 后会多一个 Asterveil Chat 入口直达那里），会话与消息走站点官方接口，每 5 秒刷新当前会话，支持 Markdown 公式与群管理。计划页提供可拖动、可键盘微调的日期目录。工具栏提交器整合 7FA4 Submitter 0.1.13，覆盖洛谷、UOJ、QOJ、Codeforces、AtCoder、vjudge 等站点，发送时只读取当前标签页并向选定 7FA4 入口提交字段，不收集 Cookie。</div></details>
+        <details><summary>Firefox 79（NOI Linux 2.0）兼容</summary><div class="body">Firefox 版为 Manifest V2 构建，最低支持 Firefox 79：不包含 <code>scripting</code> / <code>declarativeNetRequest</code> 等 MV3 专有权限，改用 <code>tabs.executeScript</code>、<code>contentScripts.register</code> 与内容脚本替换等兼容实现；同时内置旧版 API 兼容层（<code>Promise.withResolvers</code>、<code>structuredClone</code>、<code>AbortSignal.any</code>、<code>&lt;dialog&gt;</code> 等）。少数 CSS <code>:has()</code> 样式在 79 上会降级，不影响核心功能。</div></details>
+        <details><summary>权限与数据边界</summary><div class="body">Chrome / Edge 正式包声明 <code>storage</code>、<code>activeTab</code>、<code>scripting</code>、<code>declarativeNetRequest</code>、<code>alarms</code>、<code>nativeMessaging</code> 及提交目标的精确主机权限。Firefox 79 版为 MV2 构建，不含 <code>scripting</code> / <code>declarativeNetRequest</code> 等 MV3 专有权限。没有全站内容脚本、远程代码加载或 jQuery 注入。设置与草稿保存在浏览器本地，卸载扩展会一并删除。</div></details>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
 
-  <footer>
+  <section class="section" id="faq">
+    <div class="container" style="max-width:900px">
+      <div class="section-head reveal">
+        <span class="kicker">FAQ</span>
+        <h2>常见问题</h2>
+        <p>安装、校验、双版本与 Firefox 相关的常见疑问。</p>
+      </div>
+      <div class="reveal">
+        <details open><summary>如何校验下载文件的完整性？</summary><div class="body">每个安装包都有唯一的 SHA-256 摘要。Windows PowerShell 运行 <code>Get-FileHash .\Asterveil-*.zip -Algorithm SHA256</code>；Linux / macOS 运行 <code>sha256sum Asterveil-*.zip</code>。比对本页「当前构建信息」或站点 <code>version.json</code> 中的值即可。</div></details>
+        <details><summary>普通版和 Pro 可以同时安装吗？</summary><div class="body">可以。两者共享同一份设置与草稿；同时启用时 Pro 会优先运行，普通版自动让位，无需手动删除配置。Chrome / Edge 下更新器会保留数据。</div></details>
+        <details><summary>Firefox 79 / NOI Linux 2.0 怎么加载？</summary><div class="body">下载对应的 <code>-firefox.zip</code> 并解压，地址栏打开 <code>about:debugging#/runtime/this-firefox</code>，点击「临时载入附加组件」，选择解压目录中的 <code>manifest.json</code>。Firefox 79 正式版要求签名，未签名扩展只能临时载入，重启浏览器后需要重新载入一次。</div></details>
+        <details><summary>自定义背景和头像会上传到服务器吗？</summary><div class="body">不会。背景图片只在本地裁剪压缩后显示在页面底层，头像由扩展在本地生成 SVG 并拦截 Gravatar 及镜像请求；所有设置、草稿和聊天缓存都保存在浏览器本地存储中。</div></details>
+        <details><summary>自动更新从哪里检查？</summary><div class="body">本地更新器只从 <code>http://localhost:9080/version.json</code> 读取版本信息，并校验 Ed25519 签名、大小与 SHA-256；Firefox 版与未安装更新器的解压加载方式需要手动更新。</div></details>
+        <details><summary>站点页面结构变了怎么办？</summary><div class="body">7FA4 页面结构偶尔会更新。Asterveil 的路由与选择器集中维护；站点把聊天入口换成 7FA4chat 后，Asterveil 不改动原来的 7FA4chat，只在用户菜单里追加一个 Asterveil Chat 入口指向仍可用的 <code>/chat/</code> 页面。如遇页面异常可在反馈中附上页面地址。</div></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
     <span>Asterveil · The next generation of Better Names.</span>
-    <span><a href="../">产品列表</a> · <a href="https://asterveil.yxyx.space/">项目网站</a> · <a href="https://github.com/Leo-hele/Asterveil">源码</a></span>
-  </footer>
+    <span class="flinks">
+      <a href="../">产品列表</a>
+      <a href="https://asterveil.yxyx.space/" target="_blank" rel="noopener">项目网站</a>
+      <a href="https://github.com/Leo-hele/Asterveil" target="_blank" rel="noopener">源码</a>
+      <a href="https://github.com/Leo-hele/Asterveil/releases" target="_blank" rel="noopener">Releases</a>
+    </span>
+  </div>
+</footer>
 
-  <script type="module" src="../sky/starfield.js"></script>
-  <script>
-    (() => {
-      const features = [
-        ['页面美化', '首页、题目、评测、模测、计划、榜单与账户页面统一适配，保留原站节点和交互。', 'M4 4h16v16H4z M4 10h16 M10 10v10'],
-        ['Firefox 版', '适配 NOI Linux 2.0 自带的 Firefox 79：MV2 构建与旧版 API / 语法兼容层。', 'M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-1 .4-2 1-3 0 2 1 3 2 3 0-4 1-7 3-10z'],
-        ['主题配色', '七种预设与自定义色，浅色自动生成可读强调色；浅色、深色、跟随系统独立保存。', 'M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 0-4h-1a2 2 0 0 1 0-4h5a3 3 0 0 0 3-3 7 7 0 0 0-9-7z'],
-        ['首页布局', '板块显示、排序与左右栏移动在设置面板完成，隐藏板块不会删除原站内容。', 'M4 6h16 M4 12h16 M4 18h10'],
-        ['Markdown Editor', '公式预览、查找替换、按题目保存草稿、作业折叠与白底 PNG 导出。', 'M5 4h14v16H5z M8 9h8 M8 13h8 M8 17h5'],
-        ['公式排版', 'Marked + DOMPurify + KaTeX，行内与块级公式、表格和任务列表均可预览。', 'M4 17 9 7l5 10 M6 14h6'],
-        ['Pro 的 PDF', 'A4 分页导出，上传 PDF 本地转图后提交预览；限制 20 MB、20 页。', 'M7 3h7l4 4v14H7z M14 3v5h4'],
-        ['Better Names', '按用户 ID 显示姓名并按年级着色，支持官方、好友与自定义数据源。', 'M4 20V6l8-3 8 3v14 M9 20v-6h6v6'],
-        ['本地头像', '拦截 Gravatar 及镜像请求，用七种稳定生成的 SVG 头像替换。', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-4 3.6-7 8-7s8 3 8 7'],
-        ['计划日期条', '固定定位、拖动和方向键微调，随原站加载的日期同步更新。', 'M7 3v3 M17 3v3 M4 9h16v12H4z M4 14h16'],
-        ['外站提交器', '解析多站题目与代码，通过 7FA4 代理发送，失败时不冒充已提交。', 'M12 16V4 M7 9l5-5 5 5 M5 18v3h14v-3'],
-        ['聊天器', '独立会话列表与消息视图，公式渲染、Token 用量、群管理与草稿保存。', 'M4 5h16v11H9l-5 4z M8 10h8'],
-        ['自动更新', '本地更新器校验 Ed25519 签名、大小和 SHA-256；启动与每六小时检查。', 'M12 3v12 M7 10l5 5 5-5 M5 20h14']
-      ];
-      const grid = document.getElementById('feature-grid');
-      for (const [title, text, path] of features) {
-        const card = document.createElement('article');
-        card.className = 'card';
-        card.innerHTML = '<div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg></div><h3></h3><p></p>';
-        card.querySelector('h3').textContent = title;
-        card.querySelector('p').textContent = text;
-        grid.appendChild(card);
+<script>
+(() => {
+  // 星空背景
+  const canvas = document.getElementById('stars');
+  const ctx = canvas?.getContext('2d');
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  let stars = [];
+  function resize() {
+    if (!canvas || !ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = innerWidth * dpr;
+    canvas.height = innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stars = Array.from({ length: Math.min(140, Math.round(innerWidth / 11)) }, () => ({
+      x: Math.random() * innerWidth,
+      y: Math.random() * innerHeight,
+      r: Math.random() * 1.1 + 0.2,
+      a: Math.random() * 0.55 + 0.15,
+      s: Math.random() * 0.004 + 0.001,
+      p: Math.random() * Math.PI * 2,
+    }));
+  }
+  function draw(t) {
+    if (!canvas || !ctx) return;
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (const s of stars) {
+      const alpha = s.a * (0.55 + 0.45 * Math.sin(t * s.s + s.p));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(180,225,255,' + alpha.toFixed(3) + ')';
+      ctx.fill();
+    }
+    if (!reduceMotion) requestAnimationFrame(draw);
+  }
+  resize();
+  draw(0);
+  addEventListener('resize', () => { resize(); if (reduceMotion) draw(0); });
+
+  // 核心能力卡片
+  const features = [
+    ['页面美化', '首页、题目、评测、模测、计划、榜单与账户页面统一适配，保留原站节点和交互，关闭模块即还原。', 'M4 4h16v16H4z M4 10h16 M10 10v10', ['全站', '统一视觉'], ['可关闭', '恢复原站']],
+    ['主题配色', '七种预设与自定义色，浅色自动生成可读强调色；浅色、深色、跟随系统独立保存。', 'M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 0-4h-1a2 2 0 0 1 0-4h5a3 3 0 0 0 3-3 7 7 0 0 0-9-7z', ['7 套预设', '雾蓝 / 松绿 / 鸢紫…'], ['深浅色', '可跟随系统']],
+    ['Markdown Editor', '公式预览、查找替换、按题目保存草稿、作业折叠与白底 PNG 导出；Pro 支持 A4 分页 PDF。', 'M5 4h14v16H5z M8 9h8 M8 13h8 M8 17h5', ['KaTeX', '公式预览'], ['Ctrl+F', '查找替换']],
+    ['Better Names', '按用户 ID 显示姓名并按年级着色，支持官方、好友与自定义数据源；Pro 提供加密数据源同步。', 'M4 20V6l8-3 8 3v14 M9 20v-6h6v6', ['真名', '按年级着色'], ['数据源', '官方 / 好友 / 自定义']],
+    ['本地头像替换', '拦截 Gravatar 及镜像请求，用七种稳定生成的 SVG 头像替换，每个用户标识保持一致。', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-4 3.6-7 8-7s8 3 8 7', ['七种样式', '本地 SVG'], ['零上传', '不请求头像服务']],
+    ['聊天器', '在 /chat 页面用独立聊天器替换原聊天界面，并在用户菜单 7FA4chat 后加入 Asterveil Chat 入口；支持公式渲染、Token 用量、群管理与草稿保存。', 'M4 5h16v11H9l-5 4z M8 10h8', ['入口', '7FA4chat → Asterveil Chat'], ['5s', '自动刷新会话']],
+    ['外站提交器', '整合 7FA4 Submitter，解析洛谷、UOJ、QOJ、Codeforces、AtCoder、vjudge 等题目与代码，经 7FA4 代理发送。', 'M12 16V4 M7 9l5-5 5 5 M5 18v3h14v-3', ['多站点', '洛谷 / CF / AT…'], ['安全', '不收集 Cookie']],
+    ['计划日期条', '计划页固定定位、拖动和方向键微调，随原站加载的日期同步更新，长页面也能快速定位。', 'M7 3v3 M17 3v3 M4 9h16v12H4z M4 14h16', ['拖动', '键盘微调'], ['同步', '跟随原站日期']],
+    ['Firefox 79 版', 'NOI Linux 2.0 自带 Firefox 79 的 MV2 构建：兼容层覆盖旧 API 与语法，Linux 可直接使用。', 'M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-1 .4-2 1-3 0 2 1 3 2 3 0-4 1-7 3-10z', ['Firefox 79+', 'Manifest V2'], ['NOI Linux', '2.0 自带版本']],
+    ['自动更新', '本地更新器校验 Ed25519 签名、大小与 SHA-256；启动与每六小时检查，普通版与 Pro 同步维护。', 'M12 3v12 M7 10l5 5 5-5 M5 20h14', ['Ed25519', '签名校验'], ['Chrome / Edge', '可选安装更新器']],
+  ];
+  const grid = document.getElementById('feature-grid');
+  features.forEach(([title, text, path, m1, m2], i) => {
+    const card = document.createElement('article');
+    card.className = 'card reveal';
+    card.innerHTML =
+      '<div class="num">' + String(i + 1).padStart(2, '0') + '</div>' +
+      '<div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg></div>' +
+      '<h3></h3><p></p>' +
+      '<div class="metrics"><span><b></b>' + m1[1] + '</span><span><b></b>' + m2[1] + '</span></div>';
+    card.querySelector('h3').textContent = title;
+    card.querySelector('p').textContent = text;
+    const bs = card.querySelectorAll('.metrics b');
+    bs[0].textContent = m1[0];
+    bs[1].textContent = m2[0];
+    card.addEventListener('pointermove', (event) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--x', ((event.clientX - r.left) / r.width * 100) + '%');
+      card.style.setProperty('--y', ((event.clientY - r.top) / r.height * 100) + '%');
+    });
+    grid.appendChild(card);
+  });
+
+  // 滚动出现动画
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('in');
+      io.unobserve(entry.target);
+    }
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.04 });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+  // 动态版本信息
+  const $ = (id) => document.getElementById(id);
+  const set = (id, value) => { const el = $(id); if (el && value !== undefined && value !== null) el.textContent = value; };
+  const fmtSize = (bytes) => !bytes ? '—' : bytes >= 1048576 ? (bytes / 1048576).toFixed(2) + ' MB' : (bytes / 1024).toFixed(0) + ' KB';
+  const fmtDate = (iso) => { if (!iso) return '—'; const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleDateString('zh-CN', { year: 'numeric', month: 'numeric', day: 'numeric' }); };
+  const isPro = location.pathname.includes('asterveil-pro');
+  const current = isPro ? 'pro' : 'light';
+  const editions = {
+    light: {
+      key: 'asterveil', title: 'Asterveil', label: '下载普通版', firefoxLabel: '下载 Firefox 版',
+      desc: '页面美化、主题配色、Markdown 作答、Better Names、本地头像、聊天器与外站提交器。模块独立启停，本地离线可用；Chrome / Edge 与 NOI Linux 的 Firefox 79 全覆盖。',
+      chrome: 'Asterveil-0.2.4-chrome.zip', firefox: 'Asterveil-0.2.4-firefox.zip',
+    },
+    pro: {
+      key: 'asterveil-pro', title: 'Asterveil Pro', label: '下载 Pro 版', firefoxLabel: '下载 Pro 版（Firefox）',
+      desc: '包含普通版全部能力，并增加 Markdown Editor Pro 的 PDF 导出与上传提交、加密 Better Names 数据源。模块独立启停，本地离线可用；Chrome / Edge 与 NOI Linux 的 Firefox 79 全覆盖。',
+      chrome: 'Asterveil-Pro-0.2.4-chrome.zip', firefox: 'Asterveil-Pro-0.2.4-firefox.zip',
+    },
+  };
+  const edition = editions[current];
+  const other = $('other-edition');
+  if (other) {
+    other.href = isPro ? '../asterveil/' : '../asterveil-pro/';
+    other.textContent = isPro ? '查看普通版' : '查看 Pro 版';
+  }
+  const currentColumn = isPro ? 3 : 2;
+  document.querySelectorAll('#editions tbody td:nth-child(' + currentColumn + ')').forEach((cell) => cell.classList.add('current'));
+
+  function copyButton(id, getValue) {
+    const button = $(id);
+    if (!button) return;
+    button.onclick = async () => {
+      const value = getValue();
+      if (!value) return;
+      try {
+        await navigator.clipboard.writeText(value);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = value;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
       }
+      const old = button.textContent;
+      button.textContent = '已复制 ✓';
+      setTimeout(() => { button.textContent = old; }, 1600);
+    };
+  }
 
-      const editions = {
-        light: { key: 'asterveil', title: 'Asterveil', label: '下载普通版', firefoxLabel: '下载 Firefox 版', desc: '页面美化、主题配色、Markdown 作答、Better Names 与外站提交器。两个入口共用设置，本地离线也能工作。' },
-        pro: { key: 'asterveil-pro', title: 'Asterveil Pro', label: '下载 Pro 版', firefoxLabel: '下载 Pro 版（Firefox）', desc: '包含普通版全部能力，并增加 Markdown Editor Pro 的 PDF 导出与上传提交、加密 Better Names 数据源。' }
-      };
-      const downloadButtons = [document.getElementById('hero-download'), document.getElementById('build-download')];
-      const firefoxButtons = [document.getElementById('hero-download-firefox'), document.getElementById('build-download-firefox')];
-      const other = document.getElementById('other-edition');
-      const current = location.pathname.includes('asterveil-pro') ? 'pro' : 'light';
-      const otherEdition = current === 'pro' ? 'light' : 'pro';
-      let registry = {};
+  function apply(data) {
+    const info = (data && data[edition.key]) || {};
+    const version = info.version || '0.2.4';
+    const chromeFile = info.file || edition.chrome;
+    const chromeSha = info.sha256 || '';
+    const ff = info.firefox || {};
+    const ffFile = ff.file || edition.firefox;
+    const ffSha = ff.sha256 || '';
 
-      other.href = otherEdition === 'pro' ? '../asterveil-pro/' : '../asterveil/';
-      other.textContent = otherEdition === 'pro' ? '查看 Pro 版' : '查看普通版';
-      const column = current === 'pro' ? 3 : 2;
-      for (const cell of document.querySelectorAll('#editions tbody td:nth-child(' + column + ')')) {
-        cell.classList.add('current');
-      }
+    document.title = (info.name || edition.title) + ' · 7FA4 浏览器扩展';
+    set('brand-name', info.name || edition.title);
+    set('hero-desc', edition.desc);
+    set('nav-version', 'v' + version);
+    set('hero-version', 'v' + version);
+    set('stat-version', 'v' + version);
+    set('stat-date', fmtDate(info.builtAt));
+    set('stat-size', fmtSize(info.size));
+    set('dl-chrome-file', chromeFile);
+    set('dl-chrome-version', version);
+    set('dl-chrome-size', fmtSize(info.size));
+    set('dl-chrome-sha', chromeSha || '—');
+    set('dl-firefox-file', ffFile);
+    set('dl-firefox-version', version);
+    set('dl-firefox-size', fmtSize(ff.size));
+    set('dl-firefox-sha', ffSha || '—');
+    set('build-version', version);
+    set('build-time', info.builtAt ? new Date(info.builtAt).toLocaleString('zh-CN', { hour12: false }) : '—');
+    set('build-size', fmtSize(info.size));
+    set('build-sha', chromeSha || '—');
+    set('build-firefox', ffFile + (ff.size ? ' · ' + fmtSize(ff.size) : '') + (ffSha ? ' · ' + ffSha.slice(0, 16) + '…' : ''));
+    set('build-hint', info.file
+      ? '文件已就绪：按上方步骤加载即可' + (ff.file ? '；Firefox 版同步提供，NOI Linux 2.0 可直接临时载入。' : '。')
+      : '构建信息暂不可用，请稍后重试。');
 
-      function render() {
-        const edition = editions[current];
-        const info = registry[edition.key] || {};
-        document.title = (info.name || edition.title) + ' · 7FA4 浏览器扩展';
-        document.getElementById('hero-title').textContent = info.name || edition.title;
-        document.getElementById('hero-desc').textContent = info.description || edition.desc;
-        document.getElementById('stat-version').textContent = info.version || '0.2.3';
-        for (const button of downloadButtons) {
-          button.textContent = edition.label;
-          if (info.file) {
-            button.href = '../../' + info.file;
-            button.hidden = false;
-          } else {
-            button.hidden = true;
-          }
-        }
-        for (const button of firefoxButtons) {
-          button.textContent = edition.firefoxLabel;
-          if (info.firefox && info.firefox.file) {
-            button.href = '../../' + info.firefox.file;
-            button.hidden = false;
-          } else {
-            button.hidden = true;
-          }
-        }
-        document.getElementById('build-version').textContent = info.version || '—';
-        document.getElementById('build-time').textContent = info.builtAt ? new Date(info.builtAt).toLocaleString('zh-CN', { hour12: false }) : '—';
-        document.getElementById('build-size').textContent = info.size ? (info.size / 1024 / 1024).toFixed(1) + ' MB' : '—';
-        document.getElementById('build-sha').textContent = info.sha256 || '—';
-        document.getElementById('build-firefox').textContent = info.firefox && info.firefox.file
-          ? info.firefox.file.split('/').pop() + ' · ' + (info.firefox.size / 1024).toFixed(0) + ' KB'
-          : '—';
-        document.getElementById('build-hint').textContent = info.file
-          ? '文件已就绪，下载后按上方步骤加载即可。'
-          : '构建信息暂不可用，请稍后重试。';
-      }
+    document.querySelectorAll('[data-download="chrome"]').forEach((a) => {
+      a.href = '../../' + chromeFile;
+      if (a.id === 'hero-download' || a.id === 'build-download') a.textContent = edition.label;
+    });
+    document.querySelectorAll('[data-download="firefox"]').forEach((a) => {
+      a.href = '../../' + ffFile;
+      if (a.id === 'hero-download-firefox' || a.id === 'build-download-firefox') a.textContent = edition.firefoxLabel;
+    });
+    document.querySelectorAll('[data-version]').forEach((el) => { el.textContent = 'v' + version; });
 
-      fetch('../../version.json', { cache: 'no-store' })
-        .then((response) => { if (!response.ok) throw new Error(String(response.status)); return response.json(); })
-        .then((data) => { registry = data || {}; render(); })
-        .catch(() => { render(); });
-
-      const observer = new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            observer.unobserve(entry.target);
-          }
-        }
-      }, { threshold: 0.12 });
-      for (const section of document.querySelectorAll('.reveal')) observer.observe(section);
-
-      for (const card of document.querySelectorAll('.card')) {
-        card.addEventListener('pointermove', (event) => {
-          const rect = card.getBoundingClientRect();
-          card.style.setProperty('--x', Math.round((event.clientX - rect.left) / rect.width * 100) + '%');
-        });
-      }
-    })();
-  </script>
+    const chBtn = $('copy-sha-chrome');
+    if (chBtn) { chBtn.disabled = !chromeSha; chBtn.dataset.sha = chromeSha; }
+    const ffBtn = $('copy-sha-firefox');
+    if (ffBtn) { ffBtn.disabled = !ffSha; ffBtn.dataset.sha = ffSha; }
+  }
+  copyButton('copy-sha-chrome', () => $('copy-sha-chrome')?.dataset.sha);
+  copyButton('copy-sha-firefox', () => $('copy-sha-firefox')?.dataset.sha);
+  apply(null);
+  fetch('../../version.json', { cache: 'no-store' })
+    .then((response) => { if (!response.ok) throw new Error(String(response.status)); return response.json(); })
+    .then(apply)
+    .catch(() => {});
+})();
+</script>
 </body>
 </html>
