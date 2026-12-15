@@ -108,19 +108,30 @@
     .ps-names b{color:var(--ink2)}
     .ps-names em{font-style:normal;color:var(--cyan);font-family:var(--mono);font-size:10px}
 
-    .showcase{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px;align-items:stretch}
-    .stage-card{position:relative;padding:20px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(15,24,42,.78),rgba(7,11,20,.85));overflow:hidden}
-    .stage-card::before{content:"";position:absolute;inset:0;background:radial-gradient(520px 220px at 85% 0%,rgba(103,232,249,.09),transparent 70%);pointer-events:none}
-    .stage-card>*{position:relative}
-    .stage-label{display:flex;align-items:center;gap:8px;font:600 10.5px var(--mono);letter-spacing:.14em;color:var(--cyan);text-transform:uppercase}
-    .stage-label i{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);display:block;flex:0 0 auto}
-    .stage-card h3{margin:12px 0 8px;font-size:17px;letter-spacing:-.01em}
-    .stage-card p{margin:0 0 14px;color:var(--muted);font-size:13.5px;line-height:1.7}
-    .stage-card code{font:12px var(--mono);color:#b7e9ff;background:rgba(103,232,249,.07);border:1px solid var(--line);padding:1px 5px;border-radius:5px}
-    .stage-card .pane-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font:600 10px var(--mono);letter-spacing:.1em;color:var(--faint);margin-bottom:8px;text-transform:uppercase}
-    .stage-card .pane-head em{font-style:normal;color:var(--green);letter-spacing:.04em;text-transform:none;white-space:nowrap}
-    .stage-card .preview-pane{margin:0;border:1px solid var(--line);border-radius:12px;background:rgba(3,6,12,.6);padding:12px 13px;font:11.5px/1.75 var(--mono);color:#cbd7ea;overflow:auto;white-space:pre}
-    .stage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:16px}
+    .scenes{display:grid;gap:16px}
+    .scene-card{position:relative;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:26px;align-items:center;padding:24px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(15,24,42,.78),rgba(7,11,20,.86));overflow:hidden}
+    .scene-card::before{content:"";position:absolute;inset:0;background:radial-gradient(560px 240px at 88% 0%,rgba(103,232,249,.08),transparent 70%);pointer-events:none}
+    .scene-card>*{position:relative}
+    .scene-card.flip .scene-copy{order:2}
+    .scene-card.flip .scene-demo{order:1}
+    .scene-no{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;border:1px solid var(--line2);background:rgba(103,232,249,.08);color:var(--cyan);font:600 10.5px var(--mono);letter-spacing:.08em}
+    .scene-copy h3{margin:14px 0 10px;font-size:21px;line-height:1.35;letter-spacing:-.015em}
+    .scene-copy p{margin:0;color:var(--muted);font-size:14px;line-height:1.8}
+    .scene-copy code{font:12px var(--mono);color:#b7e9ff;background:rgba(103,232,249,.07);border:1px solid var(--line);padding:1px 5px;border-radius:5px}
+    .scene-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+    .scene-tags span{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:rgba(255,255,255,.025)}
+    .scene-demo{border:1px solid var(--line);border-radius:14px;background:rgba(3,7,14,.74);overflow:hidden;box-shadow:0 18px 46px rgba(0,0,0,.32)}
+    .demo-bar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);font:500 11px var(--mono);color:var(--faint);background:rgba(255,255,255,.02)}
+    .demo-bar b{margin-left:auto;font-weight:500;color:var(--cyan);font-size:10.5px;white-space:nowrap}
+    .demo-body{margin:0;padding:13px 14px;font:11.5px/1.8 var(--mono);color:#cbd7ea;overflow:auto;white-space:pre}
+    .demo-body .dim,.demo-row .dim{color:var(--faint)}
+    .demo-body .ok,.demo-row .ok{color:var(--green)}
+    .demo-body .cy{color:var(--cyan)}
+    .demo-body .vi{color:#c4b5fd}
+    .demo-rows{padding:10px 12px;display:grid}
+    .demo-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid rgba(148,180,230,.09);font-size:12px;color:var(--ink2)}
+    .demo-row:last-child{border-bottom:0}
+    .demo-row em{font-style:normal;font-size:10px;color:var(--faint);font-family:var(--mono);margin-left:8px}
 
     .section{position:relative;padding:86px 20px}
     .container{width:min(1160px,100%);margin:0 auto}
@@ -201,7 +212,8 @@
     @media (max-width:900px){
       .nav-links{display:none}
       .nav{justify-content:space-between}
-      .showcase{grid-template-columns:minmax(0,1fr)}
+      .scene-card,.scene-card.flip{grid-template-columns:minmax(0,1fr)}
+      .scene-card.flip .scene-copy,.scene-card.flip .scene-demo{order:0}
       .browser-body{grid-template-columns:minmax(0,1fr)}
       .ps{border-left:0;border-top:1px solid var(--line)}
       .download-layout{grid-template-columns:minmax(0,1fr)}
@@ -230,7 +242,7 @@
       <span class="ver" id="nav-version">v0.2.4</span>
     </a>
     <div class="nav-links">
-      <a href="#workflow">流程</a>
+      <a href="#scenes">场景</a>
       <a href="#features">核心能力</a>
       <a href="#editions">版本</a>
       <a href="#install">安装</a>
@@ -303,62 +315,72 @@ cout &lt;&lt; pre[r] - pre[l - 1] &lt;&lt; <span class="str">'\n'</span>;</pre>
     </div>
   </section>
 
-  <section class="section" id="workflow">
+  <section class="section" id="scenes">
     <div class="container">
       <div class="section-head reveal">
-        <span class="kicker">WORKFLOW</span>
-        <h2>从打开题目，到交上代码</h2>
-        <p>把散落在各个标签页里的步骤收拢到同一条本地工作流：看题即美化、公式即时渲染、草稿自动保存、一键导出图片或 PDF，再沿用原站表单提交。</p>
+        <span class="kicker">IN PRACTICE</span>
+        <h2>日常用起来，具体是什么感觉</h2>
+        <p>不是简单换一套皮肤：从看题、作答到提交，每一步都补上了原本缺少的细节，同时不动站点原有的数据与交互。</p>
       </div>
-      <div class="showcase reveal">
-        <div class="stage-card">
-          <div class="stage-label"><i></i>STAGE // 01 · MARKDOWN EDITOR</div>
-          <h3>公式、代码与草稿同屏</h3>
-          <p>作答区支持标题、表格、代码块、任务列表与四种公式定界符；<code>Ctrl+F</code> 查找、<code>Ctrl+H</code> 聚焦替换，代码块里的公式保持原样。题目草稿按题目 ID 自动保存，刷新或关闭标签页都不会丢。</p>
-          <div class="pane-head"><span>E1.4.4.1 · 草稿已保存</span><em>KaTeX · 非信任模式</em></div>
-          <pre class="preview-pane">$\displaystyle \sum_{k=1}^{n}\frac{1}{k^2}=\frac{\pi^2}{6}-\frac{1}{n}+O(n^{-2})$
+      <div class="scenes">
+        <article class="scene-card reveal">
+          <div class="scene-copy">
+            <span class="scene-no">01 · 看题</span>
+            <h3>打开题目，主题和排版已经替你调好</h3>
+            <p>首页、题目、评测、模测、计划、榜单和账户页共用一套美化规则，保留原站节点，关闭模块就还原。浅色、深色、跟随系统与七套预设配色分别保存；题目描述里的公式先经 DOMPurify 清理，再用非信任模式 KaTeX 渲染，代码块里的公式文本保持原样。</p>
+            <div class="scene-tags"><span>7 套主题 + 自定义色</span><span>深浅色独立保存</span><span>KaTeX 非信任模式</span><span>不替换原站脚本</span></div>
+          </div>
+          <div class="scene-demo">
+            <div class="demo-bar"><span>jx.7fa4.cn:8888/problem/73558</span><b>雾蓝 · 深色</b></div>
+            <pre class="demo-body">E1.4.4.1 区间求和                  <span class="ok">已通过</span>
 
+给定长度为 n 的数列，m 次询问区间和。
+
+<span class="cy">$$ \sum_{i=1}^{n} a_i = pre[n] $$</span>
+
+<span class="dim"># 代码块里的 $ 不会被当成公式</span>
 for (int i = 1; i &lt;= n; ++i) pre[i] = pre[i - 1] + a[i];</pre>
-        </div>
-        <div class="stage-card">
-          <div class="stage-label"><i></i>STAGE // 02 · EXPORT &amp; SUBMIT</div>
-          <h3>白底 PNG，Pro 还有分页 PDF</h3>
-          <p>普通版把答案导出为白底 PNG；Pro 额外按 A4 分页导出 PDF，并把上传的 PDF 在本地逐页转成图片预览提交。最终仍走原站 multipart 表单，不会把 PDF 直接传给服务器。</p>
-          <div class="pane-head"><span>export / submit</span><em>本地处理 · 0 上传</em></div>
-          <pre class="preview-pane">[PNG] answer.png   ✓ 已生成
-[PDF] answer.pdf   ✓ A4 × 3 页 → PNG × 3
-[提交] 7FA4 /problem/73558  继续在原站页面确认</pre>
-        </div>
-      </div>
-      <div class="stage-grid reveal">
-        <div class="stage-card">
-          <div class="stage-label"><i></i>MODULE · BETTER NAMES</div>
-          <h3>真名显示，按年级着色</h3>
-          <p>按用户 ID 把昵称映射成真实姓名，来源可来自官方、好友或自定义表；Pro 额外提供加密数据源同步。</p>
-          <pre class="preview-pane">2194 → 何乐   <span style="color:#67e8f9">2027 届</span>
-2025005011 → Leo</pre>
-        </div>
-        <div class="stage-card">
-          <div class="stage-label"><i></i>MODULE · LOCAL AVATAR</div>
-          <h3>头像在本地生成</h3>
-          <p>拦截 Gravatar 与镜像请求，用七种稳定样式生成本地 SVG，同一用户标识始终得到同一张头像。</p>
-          <pre class="preview-pane">avatar(2194) → SVG · style #3
-不请求头像服务 · 零上传</pre>
-        </div>
-        <div class="stage-card">
-          <div class="stage-label"><i></i>MODULE · CHAT</div>
-          <h3>独立聊天器接管 /chat</h3>
-          <p>公式渲染、Token 用量、群管理与草稿保存；用户菜单保留原 7FA4chat，只追加一个 Asterveil Chat 入口指向 /chat/。</p>
-          <pre class="preview-pane">GET /chat/ → Asterveil Chat
-会话每 5s 自动刷新 · 草稿本地保存</pre>
-        </div>
-        <div class="stage-card">
-          <div class="stage-label"><i></i>MODULE · SUBMITTER</div>
-          <h3>多站点解析，经 7FA4 代理提交</h3>
-          <p>整合 7FA4 Submitter，解析洛谷、UOJ、QOJ、Codeforces、AtCoder、vjudge 等页面，只读当前标签页与字段，不收集 Cookie。</p>
-          <pre class="preview-pane">luogu#P5605 · UOJ · QOJ · CF · AT
-→ POST 7FA4 代理 /problem/73558</pre>
-        </div>
+          </div>
+        </article>
+        <article class="scene-card flip reveal">
+          <div class="scene-copy">
+            <span class="scene-no">02 · 作答与导出</span>
+            <h3>草稿按题保存，导出从 PNG 到 A4 PDF</h3>
+            <p>编辑器支持标题、表格、代码、任务列表以及 <code>$…$</code>、<code>$$…$$</code>、<code>\(…\)</code>、<code>\[…\]</code> 四种公式定界符，<code>Ctrl+F</code> 查找、<code>Ctrl+H</code> 聚焦替换。草稿按题目 ID 存在浏览器本地，刷新或关掉标签页都不会丢。普通版导出白底 PNG；Pro 可按 A4 分页导出 PDF，并把上传的 PDF 在本地逐页转成图片预览提交，最终仍通过原站 multipart 表单发送。</p>
+            <div class="scene-tags"><span>自动保存草稿</span><span>Ctrl+F / Ctrl+H</span><span>白底 PNG</span><span>Pro：A4 分页 PDF</span><span>单张图片 ≤ 10 MB</span></div>
+          </div>
+          <div class="scene-demo">
+            <div class="demo-bar"><span>Markdown Editor · E1.4.4.1</span><b>草稿已保存</b></div>
+            <pre class="demo-body"><span class="dim">## 思路</span>
+设 <span class="cy">pre[i] = pre[i-1] + a[i]</span>，询问即
+<span class="cy">pre[r] - pre[l-1]</span>，预处理 O(n)，单次 O(1)。
+
+<span class="dim">## 代码</span>
+<span class="vi">for</span> (<span class="vi">int</span> i = 1; i &lt;= n; ++i) pre[i] = pre[i - 1] + a[i];
+
+<span class="dim">[导出]</span> answer.png  <span class="ok">✓ 白底 PNG 已生成</span>
+<span class="dim">[Pro ]</span> answer.pdf  <span class="ok">✓ A4 × 3 页 → PNG × 3</span></pre>
+          </div>
+        </article>
+        <article class="scene-card reveal">
+          <div class="scene-copy">
+            <span class="scene-no">03 · 模块开关</span>
+            <h3>每个功能都能单独关掉，改动只停在页面层</h3>
+            <p>页面美化、主题、Markdown Editor、Better Names、本地头像替换、聊天器、外站提交器、计划日期条各自独立启停；不申请全站脚本权限，不注入 jQuery，不加载远程代码。外站提交器只解析当前标签页的题目与代码，经 7FA4 代理发送，不收集 Cookie。头像在本地生成 SVG 替换 Gravatar，七种样式按用户标识稳定生成。</p>
+            <div class="scene-tags"><span>模块独立启停</span><span>无全站内容脚本</span><span>头像零上传</span><span>不收集 Cookie</span></div>
+          </div>
+          <div class="scene-demo">
+            <div class="demo-bar"><span>星芒设置</span><b>本地存储</b></div>
+            <div class="demo-rows">
+              <div class="demo-row"><span>页面美化</span><span class="ok">已启用</span></div>
+              <div class="demo-row"><span>Markdown Editor</span><span class="ok">已启用</span></div>
+              <div class="demo-row"><span>Better Names</span><span class="ok">已启用</span></div>
+              <div class="demo-row"><span>本地头像替换</span><span class="ok">已启用</span></div>
+              <div class="demo-row"><span>聊天器</span><span class="ok">已启用</span></div>
+              <div class="demo-row"><span>外站提交器<em>洛谷 / CF / AT / vjudge</em></span><span class="dim">已关闭</span></div>
+            </div>
+          </div>
+        </article>
       </div>
     </div>
   </section>
