@@ -653,6 +653,33 @@
   }
   copyButton('copy-sha-chrome', () => $('copy-sha-chrome')?.dataset.sha);
   copyButton('copy-sha-firefox', () => $('copy-sha-firefox')?.dataset.sha);
+
+  // 按当前浏览器自动调整推荐：Firefox 突出 Firefox 安装包，Chromium 推荐 Chrome / Edge 包
+  const ua = navigator.userAgent;
+  const isFirefoxUa = /Firefox\/\d+/.test(ua) && !/Seamonkey/i.test(ua);
+  if (isFirefoxUa) {
+    const ffTop = document.querySelector('.dl-card.ff .dl-top');
+    ffTop?.insertAdjacentHTML('beforeend', '<span class="badge green">检测到 Firefox · 推荐</span>');
+    const chromeBadge = [...document.querySelectorAll('.dl-card:not(.ff) .dl-top .badge')]
+      .find((badge) => badge.textContent === '推荐');
+    if (chromeBadge) chromeBadge.textContent = '适用 Chrome / Edge';
+    const heroFirefox = $('hero-download-firefox');
+    const heroChrome = $('hero-download');
+    if (heroFirefox && heroChrome) {
+      heroFirefox.classList.add('primary');
+      heroChrome.classList.remove('primary');
+    }
+    const navButton = document.querySelector('.nav-actions a[data-download]');
+    if (navButton) {
+      navButton.setAttribute('data-download', 'firefox');
+      navButton.textContent = '下载 Firefox 版';
+    }
+  } else if (/Edg\/|Chrome\//.test(ua)) {
+    const chromeBadge = [...document.querySelectorAll('.dl-card:not(.ff) .dl-top .badge')]
+      .find((badge) => badge.textContent === '推荐');
+    if (chromeBadge) chromeBadge.textContent = '推荐 · 检测到 ' + (/Edg\//.test(ua) ? 'Edge' : 'Chrome');
+  }
+
   apply(null);
   fetch('../../version.json', { cache: 'no-store' })
     .then((response) => { if (!response.ok) throw new Error(String(response.status)); return response.json(); })
