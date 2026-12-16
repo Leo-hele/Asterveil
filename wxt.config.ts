@@ -113,6 +113,8 @@ export default defineConfig({
               gecko: {
                 id: mode === 'light' ? 'asterveil@7fa4.cn' : 'asterveil-pro@7fa4.cn',
                 strict_min_version: '79.0',
+                // Declare "we collect no data" for AMO's built-in data consent.
+                data_collection_permissions: { required: ['none'] },
               },
             },
           }
