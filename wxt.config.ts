@@ -138,9 +138,7 @@ export default defineConfig({
           rule_resources: [{ id: 'gravatar', enabled: true, path: 'gravatar-rules.json' }],
         },
       }),
-      optional_permissions: firefox
-        ? ['webRequest', 'http://*/*', 'https://*/*']
-        : ['webRequest'],
+      optional_permissions: firefox ? ['webRequest', 'http://*/*', 'https://*/*'] : ['webRequest'],
       ...(!firefox && {
         optional_host_permissions: ['http://*/*', 'https://*/*'],
         host_permissions: hosts,
