@@ -267,6 +267,34 @@ class SftpGoClient {
     return response.body;
   }
 
+  async listDir(dir) {
+    const response = await this.request(
+      'GET',
+      `/web/client/files?path=${encodeURIComponent(dir)}`,
+      {
+        headers: { 'X-CSRF-TOKEN': await this.csrfToken(dir) },
+      },
+    );
+    if (response.status !== 200) {
+      throw new Error(`列目录 ${dir} 失败：HTTP ${response.status}`);
+    }
+    return JSON.parse(response.text);
+  }
+
+  async deleteFile(remote) {
+    const dir = posix.dirname(remote) || '/';
+    const response = await this.request(
+      'DELETE',
+      `/web/client/file?path=${encodeURIComponent(remote)}`,
+      {
+        headers: { 'X-CSRF-TOKEN': await this.csrfToken(dir) },
+      },
+    );
+    if (![200, 201, 204].includes(response.status)) {
+      throw new Error(`删除 ${remote} 失败：HTTP ${response.status}`);
+    }
+  }
+
   webUrl(remote) {
     return `${this.base}/web/client/files?path=${encodeURIComponent(remote)}`;
   }
@@ -278,6 +306,28 @@ function build() {
   if (result.status !== 0) {
     throw new Error('构建 ZIP 失败');
   }
+}
+
+/** 远端产物文件名：Asterveil(-Pro)-<版本>-<chrome|firefox>.zip */
+const ARTIFACT_RE =
+  /^(Asterveil(?:-Pro)?)-(\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)-(chrome|firefox)\.zip$/;
+
+/** 历史版本以 git tag 为准，远端只保留当前版本的 ZIP。 */
+async function cleanupOldArtifacts(client, dir, version) {
+  const listing = await client.listDir(dir);
+  const names = (Array.isArray(listing.files) ? listing.files : (listing.listing?.files ?? []))
+    .map((entry) => entry?.name)
+    .filter(Boolean);
+  const stale = names.filter((name) => {
+    const match = ARTIFACT_RE.exec(name);
+    return match && match[2] !== version;
+  });
+  for (const name of stale) {
+    const remote = posix.join(dir, name);
+    await client.deleteFile(remote);
+    console.log(`[清理] ${client.webUrl(remote)}`);
+  }
+  return stale.length;
 }
 
 function usage() {
@@ -364,6 +414,7 @@ export async function main(argv = process.argv.slice(2)) {
         `  ${posix.join(dir, versionFile)} <- ${products.map((p) => p.product).join(', ')}`,
       );
     }
+    console.log(`  [dry-run] 将清理 ${dir} 下非 ${version} 版的 Asterveil*.zip`);
     return 0;
   }
 
@@ -441,6 +492,11 @@ export async function main(argv = process.argv.slice(2)) {
       }
       console.log(`[介绍页] ${client.webUrl(remote)}`);
     }
+  }
+  // 先清掉旧版本 ZIP，再写 version.json（它是生效的"提交点"）。
+  const removed = await cleanupOldArtifacts(client, dir, version);
+  if (!removed) {
+    console.log(`[清理] ${dir} 下没有旧版本 ZIP`);
   }
   if (!args.no_version) {
     const remote = posix.join(dir, versionFile);
